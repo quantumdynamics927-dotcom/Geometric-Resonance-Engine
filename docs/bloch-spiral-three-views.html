@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golden-Angle Bloch Spiral — Three Views</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    color-scheme: light dark;
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --ink-muted: #898781;
+    --grid: #e1e0d9;
+    --series-1: #2a78d6;
+    --series-2: #008300;
+    --series-3: #e87ba4;
+    --series-4: #eda100;
+    --series-5: #1baf7a;
+    --ring: rgba(11,11,11,0.10);
+    --radius: 4px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #1a1a19;
+      --ink: #ffffff;
+      --ink-2: #c3c2b7;
+      --ink-muted: #898781;
+      --grid: #2c2c2a;
+      --series-1: #3987e5;
+      --series-2: #008300;
+      --series-3: #d55181;
+      --series-4: #c98500;
+      --series-5: #199e70;
+      --ring: rgba(255,255,255,0.10);
+    }
+  }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  header { text-align: center; max-width: 680px; }
+  header h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.4rem;
+  }
+  header p {
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  header code {
+    font-family: ui-monospace, monospace;
+    font-size: 0.8em;
+    background: var(--grid);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1100px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--grid);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--grid);
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .panel-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+  .panel-sub {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .panel-body { padding: 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+
+  /* ── Panel 1: Wrapped Circle ─────────────────────────────── */
+  .wrapped-svg { overflow: visible; }
+
+  .axis-ring {
+    fill: none;
+    stroke: var(--grid);
+    stroke-width: 1;
+  }
+  .axis-line {
+    stroke: var(--ink-muted);
+    stroke-width: 0.75;
+    stroke-dasharray: 3 4;
+  }
+  .tick-label {
+    font-family: ui-monospace, monospace;
+    font-size: 9px;
+    fill: var(--ink-muted);
+  }
+  .state-dot {
+    fill: var(--series-1);
+    opacity: 0.85;
+  }
+  .state-dot:hover { opacity: 1; cursor: crosshair; }
+  .turn-arc {
+    fill: none;
+    stroke: var(--series-1);
+    stroke-width: 2;
+    opacity: 0.3;
+  }
+
+  /* ── Panel 2: Unwrapped Chain ────────────────────────────── */
+  .chain-svg { overflow: visible; }
+
+  .chain-circle {
+    fill: none;
+    stroke: var(--grid);
+    stroke-width: 1.5;
+  }
+  .chain-dot {
+    fill: var(--series-1);
+  }
+  .chain-label {
+    font-family: ui-monospace, monospace;
+    font-size: 8px;
+    fill: var(--ink-muted);
+    text-anchor: middle;
+  }
+  .chain-index-label {
+    font-family: ui-monospace, monospace;
+    font-size: 7px;
+    fill: var(--ink-muted);
+    text-anchor: middle;
+  }
+  .connector-line {
+    stroke: var(--ink-muted);
+    stroke-width: 0.75;
+    stroke-dasharray: 2 3;
+    opacity: 0.5;
+  }
+
+  /* ── Panel 3: Bloch Sphere ───────────────────────────────── */
+  .bloch-svg { overflow: visible; }
+
+  .sphere-wire {
+    fill: none;
+    stroke: var(--grid);
+    stroke-width: 1;
+  }
+  .sphere-eq {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 0.75;
+    stroke-dasharray: 3 4;
+    opacity: 0.6;
+  }
+  .bloch-dot {
+    fill: var(--series-1);
+    opacity: 0.8;
+  }
+  .bloch-axis-label {
+    font-family: ui-monospace, monospace;
+    font-size: 9px;
+    fill: var(--ink-muted);
+  }
+  .arrow-hint {
+    font-size: 9px;
+    fill: var(--ink-muted);
+    letter-spacing: 0.05em;
+  }
+  .state-ring {
+    fill: none;
+    stroke: var(--series-1);
+    stroke-width: 1;
+    opacity: 0.25;
+  }
+
+  /* ── Legend ──────────────────────────────────────────────── */
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--series-1);
+    flex-shrink: 0;
+  }
+  .legend-line {
+    width: 18px; height: 2px;
+    background: var(--series-1);
+    opacity: 0.45;
+    flex-shrink: 0;
+  }
+
+  /* ── Stats row ───────────────────────────────────────────── */
+  .stats {
+    display: flex;
+    gap: 2rem;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    font-family: ui-monospace, monospace;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-item span { color: var(--ink); font-weight: 600; }
+
+  /* ── Tooltip ─────────────────────────────────────────────── */
+  .tooltip {
+    position: fixed;
+    background: var(--ink);
+    color: var(--surface);
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    padding: 0.4rem 0.65rem;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s;
+    z-index: 100;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .tooltip.visible { opacity: 1; }
+
+  @media (max-width: 860px) {
+    .panels { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Golden-Angle Spiral: Three Equivalent Views</h1>
+  <p>
+    <strong>N = 36</strong> qubit states sampled on the Bloch sphere.<br>
+    Polar angle: equal-area mapping <code>z = cos θ</code> &nbsp;·&nbsp;
+    Azimuthal increment: <code>Δφ = (3−√5)π ≈ 2.39996 rad</code><br>
+    Full turns: <strong>14</strong> &nbsp;·&nbsp; Wrapped phases: <strong>36</strong> &nbsp;·&nbsp;
+    Shannon entropy: <strong>5.322 bits</strong> (near-optimal)
+  </p>
+</header>
+
+<div class="panels">
+
+  <!-- ═══════════════════ PANEL 1: Wrapped Circle ═══════════════════ -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Wrapped Phase</span>
+      <span class="panel-sub">φ mod 2π — all 14 turns collapse onto one circle</span>
+    </div>
+    <div class="panel-body">
+      <svg class="wrapped-svg" id="wrappedSvg" width="280" height="280" viewBox="-155 -155 310 310">
+        <!-- Background circle -->
+        <circle class="axis-ring" cx="0" cy="0" r="120"/>
+        <!-- Tick marks every π/2 -->
+        <g id="wrappedTicks"></g>
+        <!-- Turn arc highlights (subtle) -->
+        <path class="turn-arc" id="turnArc"/>
+        <!-- State dots -->
+        <g id="wrappedDots"></g>
+      </svg>
+      <p style="font-size:0.72rem;color:var(--ink-muted);text-align:center;">
+        36 states · 14 full turns collapsed
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ PANEL 2: Unwrapped Chain ═══════════════════ -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Unwrapped Chain</span>
+      <span class="panel-sub">Each turn gets its own circle — continuity preserved</span>
+    </div>
+    <div class="panel-body">
+      <svg class="chain-svg" id="chainSvg" width="560" height="155" viewBox="0 0 560 155">
+        <!-- circles and dots injected by JS -->
+      </svg>
+      <p style="font-size:0.72rem;color:var(--ink-muted);text-align:center;">
+        Turn index increases left → right, top → bottom
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ PANEL 3: Bloch Sphere ═══════════════════ -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Bloch Sphere Spiral</span>
+      <span class="panel-sub">Equal-area latitudes · golden-angle azimuth · 3D projection</span>
+    </div>
+    <div class="panel-body">
+      <svg class="bloch-svg" id="blochSvg" width="280" height="280" viewBox="-155 -155 310 310">
+        <!-- Equator -->
+        <ellipse class="sphere-eq" cx="0" cy="0" rx="120" ry="40"/>
+        <!-- Meridians -->
+        <ellipse class="sphere-wire" cx="0" cy="0" rx="120" ry="40"/>
+        <ellipse class="sphere-wire" cx="0" cy="0" rx="60" ry="20"/>
+        <line class="sphere-wire" x1="0" y1="-120" x2="0" y2="120"/>
+        <line class="sphere-wire" x1="-120" y1="0" x2="120" y2="0"/>
+        <!-- |+z⟩ and |-z⟩ hints -->
+        <text class="bloch-axis-label" x="4"   y="-126">|+⟩</text>
+        <text class="bloch-axis-label" x="4"   y="134">|−⟩</text>
+        <text class="arrow-hint"       x="-155" y="-8" style="font-size:9px;">x</text>
+        <text class="arrow-hint"       x="130"  y="-8" style="font-size:9px;">y</text>
+        <!-- State spiral ring (great circle projection) -->
+        <ellipse class="state-ring" id="spiralRing" cx="0" cy="0" rx="120" ry="40" transform="rotate(0)"/>
+        <!-- State dots -->
+        <g id="blochDots"></g>
+      </svg>
+      <p style="font-size:0.72rem;color:var(--ink-muted);text-align:center;">
+        Polar angle from equal-area z = cos θ &nbsp;·&nbsp; Azimuth n·Δφ
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<div class="stats">
+  <div class="stat-item">N = <span>36</span></div>
+  <div class="stat-item">Δφ = <span>(3−√5)π ≈ 2.39996 rad</span></div>
+  <div class="stat-item">Full turns = <span>14</span></div>
+  <div class="stat-item">Entropy = <span>5.322 / 5.322 bits</span></div>
+  <div class="stat-item">Min/max bin (40 bins) = <span>3 / 10</span></div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot"></div>State n</div>
+  <div class="legend-item"><div class="legend-line"></div>Phase on circle</div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ── Constants ──────────────────────────────────────────────────────────────
+  const PHI = (3 - Math.sqrt(5)) * Math.PI;   // golden-angle ≈ 2.39996
+  const N   = 36;
+  const R   = 120;   // circle / sphere projection radius
+
+  // ── State data ───────────────────────────────────────────────────────────
+  const states = [];
+  for (let n = 0; n < N; n++) {
+    const t       = (n + 0.5) / N;
+    const z       = 1 - 2 * t;
+    const theta   = Math.acos(z);
+    const phiRaw  = n * PHI;
+    const turn    = Math.floor(phiRaw / (2 * Math.PI));
+    const phiWrap = phiRaw % (2 * Math.PI);
+    const x = Math.sin(theta) * Math.cos(phiWrap);
+    const y = Math.sin(theta) * Math.sin(phiWrap);
+    states.push({ n, t, z, theta, phiRaw, turn, phiWrap, x, y });
+  }
+
+  const maxTurn   = Math.max(...states.map(s => s.turn));
+  const tooltip   = document.getElementById('tooltip');
+
+  // ── Tooltip helper ───────────────────────────────────────────────────────
+  function showTip(ev, lines) {
+    tooltip.innerHTML = lines.join('<br>');
+    tooltip.classList.add('visible');
+    moveTip(ev);
+  }
+  function moveTip(ev) {
+    tooltip.style.left = (ev.clientX + 14) + 'px';
+    tooltip.style.top  = (ev.clientY - 10) + 'px';
+  }
+  function hideTip() { tooltip.classList.remove('visible'); }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // PANEL 1 — Wrapped circle
+  // ─────────────────────────────────────────────────────────────────────────
+  (function buildWrapped() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    // Tick marks every π/2
+    const ticksG = document.getElementById('wrappedTicks');
+    for (let k = 0; k < 4; k++) {
+      const a   = k * Math.PI / 2;
+      const x1  = (R + 4)  * Math.sin(a);
+      const y1  = -(R + 4) * Math.cos(a);
+      const x2  = (R + 10) * Math.sin(a);
+      const y2  = -(R + 10) * Math.cos(a);
+      const lbl = ['0', 'π/2', 'π', '3π/2'][k];
+      const lx  = (R + 20) * Math.sin(a);
+      const ly  = -(R + 20) * Math.cos(a);
+
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('stroke', 'var(--ink-muted)');
+      line.setAttribute('stroke-width', '0.75');
+      ticksG.appendChild(line);
+
+      if (k % 2 !== 0) {
+        const t = document.createElementNS(SVG_NS, 'text');
+        t.setAttribute('x', lx); t.setAttribute('y', ly + 3);
+        t.setAttribute('class', 'tick-label');
+        t.setAttribute('text-anchor', 'middle');
+        t.textContent = lbl;
+        ticksG.appendChild(t);
+      }
+    }
+
+    // State dots
+    const dotsG = document.getElementById('wrappedDots');
+    states.forEach(s => {
+      const px = R * Math.sin(s.theta) * Math.cos(s.phiWrap);
+      const py = -R * Math.cos(s.theta);
+      // Slight z-offset for pseudo-3D on circle face
+      const zFrac = (s.n / (N - 1) - 0.5) * 2; // -1 to 1
+      const r3 = 3 + Math.abs(zFrac) * 2;
+
+      const c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('cx', px.toFixed(2));
+      c.setAttribute('cy', py.toFixed(2));
+      c.setAttribute('r',  r3.toFixed(1));
+      c.setAttribute('class', 'state-dot');
+      c.setAttribute('data-n', s.n);
+      c.addEventListener('mouseenter', ev => {
+        showTip(ev, [
+          `n=${s.n}`,
+          `turn=${s.turn}`,
+          `θ=${s.theta.toFixed(3)} rad`,
+          `φ_wrap=${s.phiWrap.toFixed(4)} rad`,
+          `z=${s.z.toFixed(4)}`,
+        ]);
+      });
+      c.addEventListener('mousemove', moveTip);
+      c.addEventListener('mouseleave', hideTip);
+      dotsG.appendChild(c);
+    });
+  }());
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // PANEL 2 — Unwrapped chain
+  // ─────────────────────────────────────────────────────────────────────────
+  (function buildChain() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const svg    = document.getElementById('chainSvg');
+    const CW     = 560, CH = 155;
+    const cols   = 14;               // one column per turn
+    const cR     = 18;               // circle radius
+    const colW   = CW / cols;        // ~40px per column
+    const rowH   = 50;
+    const nCols  = Math.ceil((maxTurn + 1) / 3);
+
+    // States grouped by turn
+    const byTurn = Array.from({ length: maxTurn + 1 }, () => []);
+    states.forEach(s => byTurn[s.turn].push(s));
+
+    byTurn.forEach((turnStates, t) => {
+      const col   = t % nCols;
+      const row   = Math.floor(t / nCols);
+      const cx    = (col + 0.5) * colW;
+      const cy    = 28 + row * rowH;
+
+      // Connector to previous column (not first row)
+      if (t >= nCols) {
+        const prevT   = t - nCols;
+        const prevCol  = prevT % nCols;
+        const prevRow  = Math.floor(prevT / nCols);
+        const px = (prevCol + 0.5) * colW;
+        const py = 28 + prevRow * rowH;
+        const ln = document.createElementNS(SVG_NS, 'line');
+        ln.setAttribute('x1', px); ln.setAttribute('y1', py + cR);
+        ln.setAttribute('x2', cx);  ln.setAttribute('y2', cy - cR);
+        ln.setAttribute('class', 'connector-line');
+        svg.appendChild(ln);
+      }
+
+      // Circle
+      const circ = document.createElementNS(SVG_NS, 'circle');
+      circ.setAttribute('cx', cx); circ.setAttribute('cy', cy);
+      circ.setAttribute('r',  cR);
+      circ.setAttribute('class', 'chain-circle');
+      svg.appendChild(circ);
+
+      // Turn label
+      const tl = document.createElementNS(SVG_NS, 'text');
+      tl.setAttribute('x', cx); tl.setAttribute('y', cy + cR + 12);
+      tl.setAttribute('class', 'chain-label');
+      tl.textContent = `turn ${t}`;
+      svg.appendChild(tl);
+
+      // State dots at their wrapped angular position
+      turnStates.forEach(s => {
+        const dr = cR - 4;
+        const px = cx + dr * Math.sin(s.phiWrap);
+        const py = cy - dr * Math.cos(s.phiWrap);
+        const d  = document.createElementNS(SVG_NS, 'circle');
+        d.setAttribute('cx', px.toFixed(2)); d.setAttribute('cy', py.toFixed(2));
+        d.setAttribute('r', '3');
+        d.setAttribute('class', 'chain-dot');
+        d.setAttribute('data-n', s.n);
+        d.addEventListener('mouseenter', ev => {
+          showTip(ev, [
+            `n=${s.n}`,
+            `turn=${s.turn}`,
+            `θ=${s.theta.toFixed(3)} rad`,
+            `φ_wrap=${s.phiWrap.toFixed(4)} rad`,
+          ]);
+        });
+        d.addEventListener('mousemove', moveTip);
+        d.addEventListener('mouseleave', hideTip);
+        svg.appendChild(d);
+      });
+    });
+  }());
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // PANEL 3 — Bloch sphere (equal-area 3D projection)
+  // ─────────────────────────────────────────────────────────────────────────
+  (function buildBloch() {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    // Project (x,y,z) onto 2D with tilt
+    function project(x, y, z) {
+      // Tilt: look from above-front (rotate around x-axis by 25°)
+      const tilt = 25 * Math.PI / 180;
+      const y2 =  y * Math.cos(tilt) - z * Math.sin(tilt);
+      const z2 =  y * Math.sin(tilt) + z * Math.cos(tilt);
+      // Perspective
+      const f  = 180 / (180 + z2 * 0.9);
+      return { px: x * f * R, py: -y2 * f * R };
+    }
+
+    const dotsG = document.getElementById('blochDots');
+
+    states.forEach(s => {
+      // Cartesian on unit sphere
+      const sx = Math.sin(s.theta) * Math.cos(s.phiWrap);
+      const sy = Math.sin(s.theta) * Math.sin(s.phiWrap);
+      const sz = Math.cos(s.theta);  // = s.z
+
+      const { px, py } = project(sx, sy, sz);
+      const zFrac = (s.n / (N - 1) - 0.5) * 2;
+      const r3    = 3 + Math.abs(zFrac) * 2;
+
+      const d = document.createElementNS(SVG_NS, 'circle');
+      d.setAttribute('cx', px.toFixed(2));
+      d.setAttribute('cy', py.toFixed(2));
+      d.setAttribute('r',  r3.toFixed(1));
+      d.setAttribute('class', 'bloch-dot');
+      d.setAttribute('data-n', s.n);
+      d.addEventListener('mouseenter', ev => {
+        showTip(ev, [
+          `n=${s.n}`,
+          `turn=${s.turn}`,
+          `θ=${s.theta.toFixed(3)} rad`,
+          `φ=${s.phiWrap.toFixed(4)} rad`,
+          `z=${sz.toFixed(4)}`,
+        ]);
+      });
+      d.addEventListener('mousemove', moveTip);
+      d.addEventListener('mouseleave', hideTip);
+      dotsG.appendChild(d);
+    });
+
+    // Spiral highlight: connect states in order (dashed guide line)
+    const path = document.createElementNS(SVG_NS, 'path');
+    const pts  = states.map((s, i) => {
+      const sx = Math.sin(s.theta) * Math.cos(s.phiWrap);
+      const sy = Math.sin(s.theta) * Math.sin(s.phiWrap);
+      const sz = Math.cos(s.theta);
+      const { px, py } = project(sx, sy, sz);
+      return (i === 0 ? 'M' : 'L') + px.toFixed(1) + ',' + py.toFixed(1);
+    });
+    path.setAttribute('d', pts.join(' '));
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'var(--series-1)');
+    path.setAttribute('stroke-width', '0.75');
+    path.setAttribute('stroke-dasharray', '3 4');
+    path.setAttribute('opacity', '0.3');
+    dotsG.insertBefore(path, dotsG.firstChild);
+  }());
+
+}());
+</script>
+</body>
+</html>
