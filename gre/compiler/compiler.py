@@ -45,6 +45,7 @@ class GeometryCompiler:
         emit_circuits: Optional[bool] = None,
         walk_steps: Optional[int] = None,
         initial_node: Optional[int] = None,
+        coin: str = "hadamard",
     ) -> CompilationResult:
         """Compile a geometry into a full CompilationResult."""
         # Resolve emit_circuits from config if not passed
@@ -78,16 +79,17 @@ class GeometryCompiler:
         walk_results: Dict[str, WalkStrategyResult] = {}
         simulator = QuantumWalkSimulator(graph)
 
+        coin_arg = coin if coin != "hadamard" else self.config.coin if hasattr(self.config, 'coin') and self.config.coin else "hadamard"
         for strat_name in strat_list:
             strategy = WalkStrategy(strat_name)
-            wr = self._run_walk(simulator, strategy, graph, steps, init_node)
+            wr = self._run_walk(simulator, strategy, graph, steps, init_node, coin_arg)
 
             res_desc = self._resonance_computer.compute(graph, wr)
             attr_sig = self._attractor_classifier.classify(wr, graph)
 
             circuit = None
             if emit:
-                circuit = self._build_circuit(strategy, graph, steps, init_node)
+                circuit = self._build_circuit(strategy, graph, steps, init_node, coin_arg)
 
             walk_results[strat_name] = WalkStrategyResult(
                 strategy=strategy,
@@ -115,10 +117,10 @@ class GeometryCompiler:
             walk_strategies_computed=strat_list,
         )
 
-    def _run_walk(self, simulator, strategy, graph, steps, init_node):
+    def _run_walk(self, simulator, strategy, graph, steps, init_node, coin="hadamard"):
         """Route to the correct walk type based on strategy."""
         if strategy == WalkStrategy.COINED:
-            return simulator.coined_walk(steps, init_node, coin="hadamard")
+            return simulator.coined_walk(steps, init_node, coin=coin)
         elif strategy == WalkStrategy.STAGGERED:
             return simulator.staggered_walk(steps, init_node)
         elif strategy == WalkStrategy.QUTRIT:
@@ -129,7 +131,7 @@ class GeometryCompiler:
         else:
             return simulator.staggered_walk(steps, init_node)
 
-    def _build_circuit(self, strategy, graph, steps, init_node):
+    def _build_circuit(self, strategy, graph, steps, init_node, coin="hadamard"):
         """Deferred — emitters handle circuit building."""
         return None
 

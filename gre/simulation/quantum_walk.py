@@ -96,6 +96,16 @@ class QuantumWalkSimulator:
         elif coin == "fourier":
             omega = np.exp(2j * np.pi / 2)
             H = np.array([[1, 1], [1, omega]], dtype=complex) / np.sqrt(2)
+        elif coin == "golden":
+            # diag(1, e^{iΔ}) with Δ = (3-√5)π
+            delta = (3 - np.sqrt(5)) * np.pi
+            H = np.array([[1, 0], [0, np.exp(1j * delta)]], dtype=complex)
+        elif coin == "silver":
+            delta = np.pi * (2 - np.sqrt(2))
+            H = np.array([[1, 0], [0, np.exp(1j * delta)]], dtype=complex)
+        elif coin == "bronze":
+            delta = 2 * np.pi * (1 - 1 / (2 + 3 ** (1 / 3)))
+            H = np.array([[1, 0], [0, np.exp(1j * delta)]], dtype=complex)
         else:
             raise ValueError(f"Unknown coin type: {coin}")
 

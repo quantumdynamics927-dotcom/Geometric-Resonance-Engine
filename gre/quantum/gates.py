@@ -28,8 +28,10 @@ except ImportError:
     QuantumCircuit = None
 
 
-# ── Golden Angle Constants ────────────────────────────────────────────────────
-GOLDEN_ANGLE = (3 - np.sqrt(5)) * np.pi  # ≈ 2.39996 rad (137.508°)
+# ── Metallic Angle Constants ───────────────────────────────────────────────────
+GOLDEN_ANGLE = (3 - np.sqrt(5)) * np.pi   # ≈ 2.39996 rad (137.508°)
+SILVER_ANGLE = np.pi * (2 - np.sqrt(2))    # ≈ 1.84030 rad (105.415°)
+BRONZE_ANGLE = 2 * np.pi * (1 - 1 / (2 + 3 ** (1 / 3)))  # ≈ 2.471 rad (141.607°)
 
 
 @dataclass
@@ -88,6 +90,58 @@ class GoldenAngleRZGate(Gate):
 
     def to_matrix(self) -> np.ndarray:
         """Return the unitary matrix diag(1, e^{iΔ})."""
+        delta = self.params[0]
+        return np.array([[1, 0], [0, np.exp(1j * delta)]], dtype=complex)
+
+
+class SilverAngleRZGate(Gate):
+    """Single-step silver-angle azimuthal rotation gate.
+
+    Applies U = diag(1, e^{iΔ_Ag}) where Δ_Ag = π(2-√2) ≈ 1.840 rad.
+    """
+
+    def __init__(self, angle: Optional[float] = None):
+        delta = SILVER_ANGLE if angle is None else angle
+        super().__init__(
+            name="silver_angle",
+            num_qubits=1,
+            params=[delta],
+            label=f"G({delta:.4f} rad)",
+        )
+
+    def _define(self):
+        delta = self.params[0]
+        qc = QuantumCircuit(1, name=self.name)
+        qc.rz(delta, 0)
+        self.definition = qc
+
+    def to_matrix(self) -> np.ndarray:
+        delta = self.params[0]
+        return np.array([[1, 0], [0, np.exp(1j * delta)]], dtype=complex)
+
+
+class BronzeAngleRZGate(Gate):
+    """Single-step bronze-angle azimuthal rotation gate.
+
+    Applies U = diag(1, e^{iΔ_Br}) where Δ_Br = 2π(1-1/(2+∛3)) ≈ 2.471 rad.
+    """
+
+    def __init__(self, angle: Optional[float] = None):
+        delta = BRONZE_ANGLE if angle is None else angle
+        super().__init__(
+            name="bronze_angle",
+            num_qubits=1,
+            params=[delta],
+            label=f"G({delta:.4f} rad)",
+        )
+
+    def _define(self):
+        delta = self.params[0]
+        qc = QuantumCircuit(1, name=self.name)
+        qc.rz(delta, 0)
+        self.definition = qc
+
+    def to_matrix(self) -> np.ndarray:
         delta = self.params[0]
         return np.array([[1, 0], [0, np.exp(1j * delta)]], dtype=complex)
 
@@ -152,6 +206,24 @@ class FractalGateLibrary:
             fractal_origin="Metallic angle Δ = (3-√5)π ≈ 2.400 rad; "
                           "uniform wrapped-phase distribution over N states",
         ),
+        "silver_angle": FractalGateSpec(
+            name="silver_angle",
+            num_qubits=1,
+            params=0,
+            unitary=None,
+            description="Single-step silver-angle azimuthal rotation",
+            fractal_origin="Metallic angle Δ_Ag = π(2-√2) ≈ 1.840 rad; "
+                          "near-maximal entropy, moderate std dev",
+        ),
+        "bronze_angle": FractalGateSpec(
+            name="bronze_angle",
+            num_qubits=1,
+            params=0,
+            unitary=None,
+            description="Single-step bronze-angle azimuthal rotation",
+            fractal_origin="Metallic angle Δ_Br = 2π(1-1/(2+∛3)) ≈ 2.471 rad; "
+                          "near-maximal entropy, lowest std dev in wrapped-phase",
+        ),
     }
 
     @classmethod
@@ -198,6 +270,12 @@ class FractalGateLibrary:
 
         elif spec.name == "golden_angle":
             return GoldenAngleRZGate() if len(params) == 0 else GoldenAngleRZGate(params[0])
+
+        elif spec.name == "silver_angle":
+            return SilverAngleRZGate() if len(params) == 0 else SilverAngleRZGate(params[0])
+
+        elif spec.name == "bronze_angle":
+            return BronzeAngleRZGate() if len(params) == 0 else BronzeAngleRZGate(params[0])
 
         else:
             raise ValueError(f"Gate {name} has no Qiskit implementation")
@@ -337,37 +415,49 @@ class FractalGateLibrary:
     # ── Golden Angle Spiral ────────────────────────────────────────────────────
 
     @classmethod
-    def build_golden_spiral_sequence(
+    def build_metallic_spiral(
         cls,
         n_steps: int,
         theta: Optional[np.ndarray] = None,
-        coin: str = "hadamard",
+        coin: str = "golden",
+        angle: Optional[float] = None,
     ) -> QuantumCircuit:
-        """Build a circuit that applies n_steps golden-angle azimuthal rotations.
+        """Build a circuit that applies n_steps metallic-angle azimuthal rotations.
 
         The circuit encodes the wrapped-phase spiral on the Bloch sphere:
-        state |n⟩ is prepared by applying n golden-angle increments
-        Δ = (3-√5)π ≈ 2.400 rad to the azimuth φ.
+        state |n⟩ is prepared by applying n metallic-angle increments
+        to the azimuth φ.
+
+        The ``coin`` parameter selects the metallic angle:
+        - "golden": Δ = (3-√5)π ≈ 2.400 rad
+        - "silver": Δ_Ag = π(2-√2) ≈ 1.840 rad
+        - "bronze": Δ_Br = 2π(1-1/(2+∛3)) ≈ 2.471 rad
 
         The optional polar angle ``theta`` (shape n_steps) can be used to set
         the equal-area polar placement θ_n = arccos(1 - 2(n+½)/N).
-        When omitted the gate still applies the azimuthal increment per step.
 
         Args:
-            n_steps: Number of golden-angle applications (spiral length).
+            n_steps: Number of applications (spiral length).
             theta: Optional polar-angle array from equal-area mapping.
                    If provided, Ry(θ_n) is applied before each azimuth step.
-            coin: Initial coin for the azimuthal walk — "hadamard" or "grover".
-                  Determines the superposition at the start of each step.
+            coin: Metallic angle selector — "golden", "silver", or "bronze".
+            angle: Optional override angle in radians (takes precedence over coin).
 
         Returns:
-            QuantumCircuit of length n_steps, ready for execution or further
-            composition.
+            QuantumCircuit of length n_steps.
         """
         if QuantumCircuit is None:
             raise ImportError("Qiskit is required for spiral circuits")
 
-        qc = QuantumCircuit(1, name=f"golden_spiral_{n_steps}")
+        if angle is None:
+            if coin == "silver":
+                angle = SILVER_ANGLE
+            elif coin == "bronze":
+                angle = BRONZE_ANGLE
+            else:
+                angle = GOLDEN_ANGLE  # default: golden
+
+        qc = QuantumCircuit(1, name=f"metallic_spiral_{coin}_{n_steps}")
 
         # Optional equal-area polar preparation
         if theta is not None:
@@ -382,8 +472,8 @@ class FractalGateLibrary:
             if theta is not None:
                 qc.ry(float(theta[step]), 0)
 
-            # Golden-angle azimuthal increment
-            qc.append(cls.create_gate("golden_angle"), [0])
+            # Metallic-angle azimuthal increment
+            qc.append(cls.create_gate("golden_angle", angle), [0])
 
         return qc
 

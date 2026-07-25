@@ -30,7 +30,10 @@ class WalkCircuitConfig:
 
     Attributes:
         walk_model: "coined" or "staggered".
-        coin_type: "hadamard", "grover", or "fourier".
+        coin_type: "hadamard", "grover", "fourier", "golden", "silver",
+                   or "bronze". Metallic coins apply an RZ rotation by the
+                   corresponding metallic angle to the coin qubit before the
+                   shift operator.
         encoding: "one_hot", "binary", or "amplitude".
         add_measurements: Whether to add measurement gates.
         measure_all: If True, measure all qubits; if False, measure only position qubits.
@@ -38,7 +41,7 @@ class WalkCircuitConfig:
     """
 
     walk_model: str = "staggered"  # "coined" | "staggered"
-    coin_type: str = "hadamard"     # "hadamard" | "grover" | "fourier"
+    coin_type: str = "hadamard"     # "hadamard" | "grover" | "fourier" | "golden" | "silver" | "bronze"
     encoding: str = "one_hot"       # "one_hot" | "binary" | "amplitude"
     add_measurements: bool = True
     measure_all: bool = False
@@ -253,6 +256,15 @@ class QuantumWalkCircuitBuilder:
             # Approximate QFT on coin
             qc.h(coin_qubit)
             qc.p(np.pi / 2, coin_qubit)
+        elif coin_type == "golden":
+            gate = FractalGateLibrary.create_gate("golden_angle")
+            qc.append(gate, [coin_qubit])
+        elif coin_type == "silver":
+            gate = FractalGateLibrary.create_gate("silver_angle")
+            qc.append(gate, [coin_qubit])
+        elif coin_type == "bronze":
+            gate = FractalGateLibrary.create_gate("bronze_angle")
+            qc.append(gate, [coin_qubit])
 
         # Apply shift based on coin state
         # If coin = |0⟩, move to neighbor; if coin = |1⟩, apply some other action

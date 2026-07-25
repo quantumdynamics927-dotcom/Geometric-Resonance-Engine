@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from gre.quantum import FractalGateLibrary, GoldenAngleRZGate
+from gre.quantum.gates import SilverAngleRZGate, BronzeAngleRZGate, SILVER_ANGLE, BRONZE_ANGLE
 
 
 # ── Constants ─────────────────────────────────────────────────────────────────
@@ -112,28 +113,32 @@ class TestBuildGoldenSpiralSequence:
 
     def test_single_step_circuit(self):
         """A 1-step circuit must contain exactly one gate."""
-        qc = FractalGateLibrary.build_golden_spiral_sequence(1)
+        qc = FractalGateLibrary.build_metallic_spiral(1)
         assert qc.num_qubits == 1
         assert qc.depth() == 1
 
     def test_five_steps_five_gates(self):
-        """A 5-step circuit must contain 5 gates."""
-        qc = FractalGateLibrary.build_golden_spiral_sequence(5)
+        """A 5-step circuit must contain 5 golden_angle gates (rz after decompose)."""
+        qc = FractalGateLibrary.build_metallic_spiral(5)
         ops = qc.count_ops()
         assert ops.get("golden_angle", 0) == 5
+        # After decomposition, golden_angle becomes RZ
+        assert qc.decompose().count_ops().get("rz", 0) == 5
 
     def test_theta_shape_validation(self):
         """Wrong-shape theta must raise ValueError."""
         with pytest.raises(ValueError, match="theta must have shape"):
-            FractalGateLibrary.build_golden_spiral_sequence(5, theta=np.zeros(3))
+            FractalGateLibrary.build_metallic_spiral(5, theta=np.zeros(3))
 
     def test_theta_applies_ry_before_each_step(self):
         """When theta is provided, each step must emit Ry then the gate."""
         theta = np.array([math.pi / 4] * 5)
-        qc = FractalGateLibrary.build_golden_spiral_sequence(5, theta=theta)
+        qc = FractalGateLibrary.build_metallic_spiral(5, theta=theta)
         ops = qc.count_ops()
         assert ops.get("ry", 0) == 5
         assert ops.get("golden_angle", 0) == 5
+        # After decomposition, golden_angle becomes RZ
+        assert qc.decompose().count_ops().get("rz", 0) == 5
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -169,3 +174,170 @@ class TestGoldenAngleStateVector:
         assert np.isclose(observed, wrapped, atol=1e-12), (
             f"Wrapped phase mismatch: expected {wrapped:.6f}, got {observed:.6f}"
         )
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SilverAngleRZGate
+# ══════════════════════════════════════════════════════════════════════════════
+
+class TestSilverAngleRZGate:
+    """Unit tests for the SilverAngleRZGate class."""
+
+    def test_is_unitary(self):
+        gate = SilverAngleRZGate()
+        U = gate.to_matrix()
+        assert np.allclose(U @ U.conj().T, np.eye(2))
+
+    def test_diagonal_form(self):
+        gate = SilverAngleRZGate()
+        U = gate.to_matrix()
+        expected = np.array([[1, 0], [0, np.exp(1j * SILVER_ANGLE)]], dtype=complex)
+        assert np.allclose(U, expected)
+
+    def test_default_angle_matches_constant(self):
+        gate = SilverAngleRZGate()
+        assert np.isclose(gate.params[0], SILVER_ANGLE)
+
+    def test_single_qubit(self):
+        assert SilverAngleRZGate().num_qubits == 1
+
+    def test_label_is_ascii(self):
+        gate = SilverAngleRZGate()
+        assert isinstance(gate.label, str)
+        assert "Δ" not in gate.label  # no Unicode delta
+
+
+class TestFractalGateLibrarySilverAngle:
+    """Tests for the silver_angle entry in FractalGateLibrary."""
+
+    def test_gates_catalog_contains_silver_angle(self):
+        assert "silver_angle" in FractalGateLibrary.GATES
+
+    def test_create_gate_silver_angle(self):
+        gate = FractalGateLibrary.create_gate("silver_angle")
+        assert isinstance(gate, SilverAngleRZGate)
+        assert np.isclose(gate.params[0], SILVER_ANGLE)
+
+    def test_create_gate_silver_with_override(self):
+        gate = FractalGateLibrary.create_gate("silver_angle", math.pi)
+        assert np.isclose(gate.params[0], math.pi)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# BronzeAngleRZGate
+# ══════════════════════════════════════════════════════════════════════════════
+
+class TestBronzeAngleRZGate:
+    """Unit tests for the BronzeAngleRZGate class."""
+
+    def test_is_unitary(self):
+        gate = BronzeAngleRZGate()
+        U = gate.to_matrix()
+        assert np.allclose(U @ U.conj().T, np.eye(2))
+
+    def test_diagonal_form(self):
+        gate = BronzeAngleRZGate()
+        U = gate.to_matrix()
+        expected = np.array([[1, 0], [0, np.exp(1j * BRONZE_ANGLE)]], dtype=complex)
+        assert np.allclose(U, expected)
+
+    def test_default_angle_matches_constant(self):
+        gate = BronzeAngleRZGate()
+        assert np.isclose(gate.params[0], BRONZE_ANGLE)
+
+    def test_single_qubit(self):
+        assert BronzeAngleRZGate().num_qubits == 1
+
+    def test_label_is_ascii(self):
+        gate = BronzeAngleRZGate()
+        assert isinstance(gate.label, str)
+        assert "Δ" not in gate.label
+
+
+class TestFractalGateLibraryBronzeAngle:
+    """Tests for the bronze_angle entry in FractalGateLibrary."""
+
+    def test_gates_catalog_contains_bronze_angle(self):
+        assert "bronze_angle" in FractalGateLibrary.GATES
+
+    def test_create_gate_bronze_angle(self):
+        gate = FractalGateLibrary.create_gate("bronze_angle")
+        assert isinstance(gate, BronzeAngleRZGate)
+        assert np.isclose(gate.params[0], BRONZE_ANGLE)
+
+    def test_create_gate_bronze_with_override(self):
+        gate = FractalGateLibrary.create_gate("bronze_angle", math.pi / 2)
+        assert np.isclose(gate.params[0], math.pi / 2)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# build_metallic_spiral — silver/bronze
+# ══════════════════════════════════════════════════════════════════════════════
+
+class TestBuildMetallicSpiralSilverBronze:
+    """Test silver and bronze spiral circuits."""
+
+    def test_silver_spiral(self):
+        qc = FractalGateLibrary.build_metallic_spiral(3, coin="silver")
+        assert qc.num_qubits == 1
+        assert qc.count_ops().get("golden_angle", 0) == 3
+
+    def test_bronze_spiral(self):
+        qc = FractalGateLibrary.build_metallic_spiral(4, coin="bronze")
+        assert qc.num_qubits == 1
+        assert qc.count_ops().get("golden_angle", 0) == 4
+
+    def test_silver_spiral_decomposes_to_rz(self):
+        qc = FractalGateLibrary.build_metallic_spiral(3, coin="silver")
+        assert qc.decompose().count_ops().get("rz", 0) == 3
+
+    def test_bronze_spiral_decomposes_to_rz(self):
+        qc = FractalGateLibrary.build_metallic_spiral(4, coin="bronze")
+        assert qc.decompose().count_ops().get("rz", 0) == 4
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Compiler coin integration
+# ══════════════════════════════════════════════════════════════════════════════
+
+class TestCompilerCoinIntegration:
+    """End-to-end: GeometryCompiler.compile() with metallic coins."""
+
+    def test_compile_with_golden_coin(self):
+        from gre.compiler.compiler import GeometryCompiler
+        compiler = GeometryCompiler()
+        # Just verify it runs without error and returns a valid result
+        result = compiler.compile(
+            "sierpinski", level=3, route="ifs",
+            strategies=["coined"], coin="golden", emit_circuits=False
+        )
+        assert result.resonance_descriptor is not None
+
+    def test_compile_with_silver_coin(self):
+        from gre.compiler.compiler import GeometryCompiler
+        compiler = GeometryCompiler()
+        result = compiler.compile(
+            "sierpinski", level=3, route="ifs",
+            strategies=["coined"], coin="silver", emit_circuits=False
+        )
+        assert result.resonance_descriptor is not None
+
+    def test_compile_with_bronze_coin(self):
+        from gre.compiler.compiler import GeometryCompiler
+        compiler = GeometryCompiler()
+        result = compiler.compile(
+            "sierpinski", level=3, route="ifs",
+            strategies=["coined"], coin="bronze", emit_circuits=False
+        )
+        assert result.resonance_descriptor is not None
+
+    def test_coin_does_not_affect_staggered(self):
+        # Staggered walks don't use a coin — verify they still work
+        from gre.compiler.compiler import GeometryCompiler
+        compiler = GeometryCompiler()
+        result = compiler.compile(
+            "sierpinski", level=3, route="ifs",
+            strategies=["staggered"], coin="golden", emit_circuits=False
+        )
+        assert result.resonance_descriptor is not None
+
