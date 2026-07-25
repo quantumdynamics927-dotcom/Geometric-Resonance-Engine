@@ -3,7 +3,7 @@
 from .mapper import GraphCircuitMapper
 from .qutrit import QutritEncoder
 from .walk_circuit import QuantumWalkCircuitBuilder
-from .gates import FractalGateLibrary
+from .gates import FractalGateLibrary, GoldenAngleRZGate
 from .validation import HardwareValidationRunner
 
 __all__ = [
@@ -11,5 +11,6 @@ __all__ = [
     "QutritEncoder",
     "QuantumWalkCircuitBuilder",
     "FractalGateLibrary",
+    "GoldenAngleRZGate",
     "HardwareValidationRunner",
 ]

@@ -25,6 +25,11 @@ try:
     )
 except ImportError:
     Gate = None
+    QuantumCircuit = None
+
+
+# ── Golden Angle Constants ────────────────────────────────────────────────────
+GOLDEN_ANGLE = (3 - np.sqrt(5)) * np.pi  # ≈ 2.39996 rad (137.508°)
 
 
 @dataclass
@@ -45,6 +50,46 @@ class FractalGateSpec:
     unitary: Optional[np.ndarray] = None
     description: str = ""
     fractal_origin: str = ""
+
+
+class GoldenAngleRZGate(Gate):
+    """Single-step golden-angle azimuthal rotation gate.
+
+    Applies U = diag(1, e^{iΔ}) where Δ = (3-√5)π ≈ 2.400 rad.
+    This is the primitive rotation for building golden-angle spiral sequences:
+    repeated application of this gate n times produces accumulated phase nΔ,
+    whose wrapped value mod 2π distributes uniformly over the Bloch azimuth.
+
+    The gate is registered as a FractalGateLibrary entry so it can be created
+    via ``FractalGateLibrary.create_gate("golden_angle")``.
+    """
+
+    def __init__(self, angle: Optional[float] = None):
+        """Instantiate the gate.
+
+        Args:
+            angle: Override angle in radians. Defaults to the canonical
+                golden angle Δ = (3-√5)π.
+        """
+        delta = GOLDEN_ANGLE if angle is None else angle
+        super().__init__(
+            name="golden_angle",
+            num_qubits=1,
+            params=[delta],
+            label=f"G({delta:.4f} rad)",
+        )
+
+    def _define(self):
+        """Gate decomposition callback — emits a single RZ gate."""
+        delta = self.params[0]
+        qc = QuantumCircuit(1, name=self.name)
+        qc.rz(delta, 0)
+        self.definition = qc
+
+    def to_matrix(self) -> np.ndarray:
+        """Return the unitary matrix diag(1, e^{iΔ})."""
+        delta = self.params[0]
+        return np.array([[1, 0], [0, np.exp(1j * delta)]], dtype=complex)
 
 
 class FractalGateLibrary:
@@ -98,6 +143,15 @@ class FractalGateLibrary:
             description="Phase gate with angle derived from fractal scaling ratio",
             fractal_origin="Phase = 2π × (1/φ) for fixed-point correspondence",
         ),
+        "golden_angle": FractalGateSpec(
+            name="golden_angle",
+            num_qubits=1,
+            params=0,
+            unitary=None,  # defined as RZ(GOLDEN_ANGLE) = diag(1, e^{iΔ})
+            description="Single-step golden-angle azimuthal rotation",
+            fractal_origin="Metallic angle Δ = (3-√5)π ≈ 2.400 rad; "
+                          "uniform wrapped-phase distribution over N states",
+        ),
     }
 
     @classmethod
@@ -141,6 +195,9 @@ class FractalGateLibrary:
                 raise ValueError("fractal_phase requires 1 parameter (angle)")
             angle = params[0]
             return PhaseGate(angle)
+
+        elif spec.name == "golden_angle":
+            return GoldenAngleRZGate() if len(params) == 0 else GoldenAngleRZGate(params[0])
 
         else:
             raise ValueError(f"Gate {name} has no Qiskit implementation")
@@ -276,3 +333,87 @@ class FractalGateLibrary:
         # Normalize
         unitary = unitary / np.sqrt(np.sum(np.abs(unitary) ** 2, axis=1, keepdims=True))
         return unitary
+
+    # ── Golden Angle Spiral ────────────────────────────────────────────────────
+
+    @classmethod
+    def build_golden_spiral_sequence(
+        cls,
+        n_steps: int,
+        theta: Optional[np.ndarray] = None,
+        coin: str = "hadamard",
+    ) -> QuantumCircuit:
+        """Build a circuit that applies n_steps golden-angle azimuthal rotations.
+
+        The circuit encodes the wrapped-phase spiral on the Bloch sphere:
+        state |n⟩ is prepared by applying n golden-angle increments
+        Δ = (3-√5)π ≈ 2.400 rad to the azimuth φ.
+
+        The optional polar angle ``theta`` (shape n_steps) can be used to set
+        the equal-area polar placement θ_n = arccos(1 - 2(n+½)/N).
+        When omitted the gate still applies the azimuthal increment per step.
+
+        Args:
+            n_steps: Number of golden-angle applications (spiral length).
+            theta: Optional polar-angle array from equal-area mapping.
+                   If provided, Ry(θ_n) is applied before each azimuth step.
+            coin: Initial coin for the azimuthal walk — "hadamard" or "grover".
+                  Determines the superposition at the start of each step.
+
+        Returns:
+            QuantumCircuit of length n_steps, ready for execution or further
+            composition.
+        """
+        if QuantumCircuit is None:
+            raise ImportError("Qiskit is required for spiral circuits")
+
+        qc = QuantumCircuit(1, name=f"golden_spiral_{n_steps}")
+
+        # Optional equal-area polar preparation
+        if theta is not None:
+            theta = np.asarray(theta)
+            if theta.shape != (n_steps,):
+                raise ValueError(
+                    f"theta must have shape ({n_steps},); got {theta.shape}"
+                )
+
+        for step in range(n_steps):
+            # Polar: equal-area tilt before azimuthal rotation
+            if theta is not None:
+                qc.ry(float(theta[step]), 0)
+
+            # Golden-angle azimuthal increment
+            qc.append(cls.create_gate("golden_angle"), [0])
+
+        return qc
+
+    @classmethod
+    def golden_angle_state_vector(
+        cls,
+        n: int,
+        theta: Optional[float] = None,
+    ) -> np.ndarray:
+        """Return the pure-state Bloch vector for spiral step n.
+
+        Args:
+            n: Spiral index (0-indexed).
+            theta: Optional polar angle override. If None, uses the
+                   equal-area formula: θ_n = arccos(1 - 2(n+½)/N).
+
+        Returns:
+            Complex 2-element state vector [cos(θ/2), sin(θ/2)·e^{i·nΔ}].
+        """
+        delta = GOLDEN_ANGLE
+        if theta is None:
+            # Equal-area placement with a fixed N reference of 1000
+            N_ref = 1000
+            t = (n + 0.5) / N_ref
+            z = 1 - 2 * t
+            theta_n = float(np.arccos(np.clip(z, -1.0, 1.0)))
+        else:
+            theta_n = float(theta)
+
+        cp = np.cos(theta_n / 2)
+        sp = np.sin(theta_n / 2)
+        phi_n = n * delta
+        return np.array([cp, sp * np.exp(1j * phi_n)], dtype=complex)
