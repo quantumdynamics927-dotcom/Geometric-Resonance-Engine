@@ -436,12 +436,12 @@ class SierpinskiGenerator(FractalGenerator):
                 tmp //= 3
 
             # Position on a triangular lattice
-            # Three pegs at 120-degree angles
+            # Three pegs at 2π/3 rad angles
             x = sum(d * (0.5 ** i) for i, d in enumerate(digits))
             y = 0.0
 
             # Project onto 2D
-            # Peg positions at 0°, 120°, 240°
+            # Peg positions at 0, 2π/3, 4π/3 rad
             angles = [0.0, 2 * np.pi / 3, 4 * np.pi / 3]
             px = sum(digits[i] * np.cos(angles[digits[i]]) * (0.5 ** (i + 1)) for i in range(level))
             py = sum(digits[i] * np.sin(angles[digits[i]]) * (0.5 ** (i + 1)) for i in range(level))

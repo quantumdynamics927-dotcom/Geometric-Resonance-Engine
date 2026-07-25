@@ -165,7 +165,7 @@ class QutritEncoder:
                 # Apply X gate (in qutrit: basis rotation)
                 qc.x(q)
             elif trit == 2:
-                # Apply SX gate (in qutrit: 90° rotation)
+                # Apply SX gate (in qutrit: π/2 rad rotation)
                 qc.rx(np.pi / 2, q)
 
         return qc

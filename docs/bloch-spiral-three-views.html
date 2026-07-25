@@ -550,8 +550,8 @@
 
     // Project (x,y,z) onto 2D with tilt
     function project(x, y, z) {
-      // Tilt: look from above-front (rotate around x-axis by 25°)
-      const tilt = 25 * Math.PI / 180;
+      // Tilt: look from above-front (rotate around x-axis by 0.4363 rad)
+      const tilt = 0.4363;
       const y2 =  y * Math.cos(tilt) - z * Math.sin(tilt);
       const z2 =  y * Math.sin(tilt) + z * Math.cos(tilt);
       // Perspective
