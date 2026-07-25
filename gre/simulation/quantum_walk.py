@@ -22,6 +22,10 @@ class WalkResult:
             = N for fully delocalized, → 1 for localized.
         state_transfer_fidelity: |⟨ψ₀|ψ_t⟩|² for specified source→target transfer.
         eigenstates: Complex eigenstates of the walk operator (if computed).
+        eigenphase_spacing_ratio: Ratio s₂/s₃ of eigenphase spacings of the
+            unitary walk operator.  Differentiates coin operators (metallic
+            angles produce distinct spectral correlations).  None for staggered
+            walks (no coin operator).
     """
 
     probabilities: np.ndarray
@@ -30,6 +34,7 @@ class WalkResult:
     participation_ratio: float
     state_transfer_fidelity: Optional[float] = None
     eigenstates: Optional[np.ndarray] = None
+    eigenphase_spacing_ratio: Optional[float] = None
 
 
 class QuantumWalkSimulator:
@@ -119,6 +124,10 @@ class QuantumWalkSimulator:
         state[initial_node * 2] = 1.0 / np.sqrt(2)
         state[initial_node * 2 + 1] = 1.0 / np.sqrt(2)
 
+        # ---- Full walk operator: U = S @ (C ⊗ I) ----
+        coin_kron_i = np.kron(H, np.eye(n, dtype=complex))
+        U = shift @ coin_kron_i
+
         # ---- Simulate ----
         history = [state.copy()]
         for _ in range(steps):
@@ -128,6 +137,9 @@ class QuantumWalkSimulator:
             history.append(state.copy())
 
         history = np.array(history)
+
+        # ---- Eigenphase spacing ratio from U ----
+        eigenphase_spacing_ratio = self._compute_eigenphase_spacing_ratio(U)
 
         # ---- Extract position probabilities (trace out coin) ----
         final = history[-1]
@@ -141,6 +153,7 @@ class QuantumWalkSimulator:
             position_entropy=self._shannon_entropy(probs),
             state_vector_history=history,
             participation_ratio=self._participation_ratio(probs),
+            eigenphase_spacing_ratio=eigenphase_spacing_ratio,
         )
 
     def _build_coined_shift(self) -> np.ndarray:
@@ -259,7 +272,30 @@ class QuantumWalkSimulator:
             state_vector_history=history,
             participation_ratio=self._participation_ratio(probs),
             eigenstates=None,
+            eigenphase_spacing_ratio=None,
         )
+
+    def _compute_eigenphase_spacing_ratio(self, U: np.ndarray) -> Optional[float]:
+        """Compute s₂/s₃ from the unitary walk operator U.
+
+        s_j = θ_{j+1} - θ_j are consecutive eigenphase spacings of U (in radians),
+        sorted in ascending order.  Returns s₂/s₃ — a coin-sensitive ratio
+        analogous to the Laplacian eigenvalue_spacing_ratio.
+        Returns None if U cannot be diagonalized.
+        """
+        try:
+            eigvals = np.linalg.eigvals(U)
+            # Eigenvalues of a unitary lie on the unit circle
+            phases = np.angle(eigvals)
+            phases = np.sort(phases)
+            # Compute consecutive spacings; wrap the circular gap at 2π
+            wrapped = np.diff(phases)
+            wrapped = np.where(wrapped < 0, wrapped + 2 * np.pi, wrapped)
+            if len(wrapped) >= 3:
+                return float(wrapped[1] / (wrapped[2] + 1e-12))
+            return None
+        except Exception:
+            return None
 
     def _graph_coloring(self) -> np.ndarray:
         """Compute a proper graph coloring for staggered walk.

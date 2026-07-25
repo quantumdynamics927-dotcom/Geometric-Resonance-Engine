@@ -44,7 +44,14 @@ class ResonanceDescriptorComputer:
         if len(eigenvalues) >= 3:
             eigenvalue_spacing_ratio = eigenvalues[1] / eigenvalues[2] if eigenvalues[2] != 0 else 0.0
 
-        # 5. Resonance gate parameters (infer from walk oscillation pattern)
+        # 5. Eigenphase spacing ratio (s₂/s₃ from the unitary walk operator)
+        eigenphase_spacing_ratio = (
+            walk_result.eigenphase_spacing_ratio
+            if walk_result.eigenphase_spacing_ratio is not None
+            else 0.0
+        )
+
+        # 6. Resonance gate parameters (infer from walk oscillation pattern)
         resonance_frequency, resonance_coupling, num_bands = self._infer_resonance(walk_result)
 
         # 6. Fixed-point angles from FractalGateLibrary.sierpinski_fixed_point_gate
@@ -63,6 +70,7 @@ class ResonanceDescriptorComputer:
             spectral_moments=spectral_moments,
             spectral_gap=spectral_gap,
             eigenvalue_spacing_ratio=eigenvalue_spacing_ratio,
+            eigenphase_spacing_ratio=eigenphase_spacing_ratio,
             resonance_frequency=resonance_frequency,
             resonance_coupling=resonance_coupling,
             num_resonance_bands=num_bands,

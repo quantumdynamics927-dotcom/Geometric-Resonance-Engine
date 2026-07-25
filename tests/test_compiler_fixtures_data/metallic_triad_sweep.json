@@ -1,0 +1,818 @@
+[
+  {
+    "angle": "golden",
+    "route": "ifs",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 27.40690001519397,
+    "resonance_descriptor": {
+      "spectral_gap": 0.03384902399016177,
+      "eigenvalue_spacing_ratio": 0.488940125098887,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 25.036656880228534,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "ifs",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 99.22209999058396,
+    "resonance_descriptor": {
+      "spectral_gap": 0.03384902399016177,
+      "eigenvalue_spacing_ratio": 0.488940125098887,
+      "eigenphase_spacing_ratio": 80.43188475832915
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 10.607897256082362,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "ifs",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 82.65880000544712,
+    "resonance_descriptor": {
+      "spectral_gap": 0.006752960055695212,
+      "eigenvalue_spacing_ratio": 0.5041420956310203,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 31.962852943714164,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "ifs",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 666.3421000121161,
+    "resonance_descriptor": {
+      "spectral_gap": 0.006752960055695212,
+      "eigenvalue_spacing_ratio": 0.5041420956310203,
+      "eigenphase_spacing_ratio": 76.63761594048403
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 10.607897248548317,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "pascal_mod2",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 16.745899978559464,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0270539894246819,
+      "eigenvalue_spacing_ratio": 0.9575074888111528,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 16.824099509815508,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "pascal_mod2",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 49.629900022409856,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0270539894246819,
+      "eigenvalue_spacing_ratio": 0.9575074888111528,
+      "eigenphase_spacing_ratio": 3.345153106658548
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 9.612702857107116,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "pascal_mod2",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 100.77980003552511,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0056605133042317325,
+      "eigenvalue_spacing_ratio": 0.9858686615256831,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 16.8259295365884,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "pascal_mod2",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 421.9890999956988,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0056605133042317325,
+      "eigenvalue_spacing_ratio": 0.9858686615256831,
+      "eigenphase_spacing_ratio": 0.0004440892098500626
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 9.612702857107116,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "rule90",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 5.275300005450845,
+    "resonance_descriptor": {
+      "spectral_gap": 1.2432249518622822e-53,
+      "eigenvalue_spacing_ratio": 1.1262779213097691,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "decreasing_delocalizing_none",
+      "participation_ratio_final": 27.99999999999999,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "rule90",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 3.4530999837443233,
+    "resonance_descriptor": {
+      "spectral_gap": 6.491772054728971e-64,
+      "eigenvalue_spacing_ratio": 1.003910104714467,
+      "eigenphase_spacing_ratio": 1570796326794.8965
+    },
+    "attractor_signature": {
+      "attractor_label": "stable_stable_none",
+      "participation_ratio_final": 1.0,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "rule90",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 11.227099981624633,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0,
+      "eigenvalue_spacing_ratio": 0.0,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "decreasing_delocalizing_none",
+      "participation_ratio_final": 36.0,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "rule90",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 6.55449996702373,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0,
+      "eigenvalue_spacing_ratio": 0.0,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "stable_stable_none",
+      "participation_ratio_final": 1.0,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "hanoi",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 15.661699988413602,
+    "resonance_descriptor": {
+      "spectral_gap": 0.4352608761041392,
+      "eigenvalue_spacing_ratio": 0.6707203990391264,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 38.80861917431591,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "hanoi",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 49.480300047434866,
+    "resonance_descriptor": {
+      "spectral_gap": 0.4352608761041392,
+      "eigenvalue_spacing_ratio": 0.6707203990391264,
+      "eigenphase_spacing_ratio": 1.5474045616205403
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 42.590587790965316,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "hanoi",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 136.5483999834396,
+    "resonance_descriptor": {
+      "spectral_gap": 0.2755026456859896,
+      "eigenvalue_spacing_ratio": 0.6706991116101015,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 71.60091021312805,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "golden",
+    "route": "hanoi",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 413.0593999871053,
+    "resonance_descriptor": {
+      "spectral_gap": 0.2755026456859896,
+      "eigenvalue_spacing_ratio": 0.6706991116101015,
+      "eigenphase_spacing_ratio": 0.29273785671403935
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 76.16808836780635,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "ifs",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 20.42999997502193,
+    "resonance_descriptor": {
+      "spectral_gap": 0.03384902399016177,
+      "eigenvalue_spacing_ratio": 0.488940125098887,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 25.036656880228534,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "ifs",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 74.42999997874722,
+    "resonance_descriptor": {
+      "spectral_gap": 0.03384902399016177,
+      "eigenvalue_spacing_ratio": 0.488940125098887,
+      "eigenphase_spacing_ratio": 7.803404879871679
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 10.607897256082362,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "ifs",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 128.90770001104102,
+    "resonance_descriptor": {
+      "spectral_gap": 0.006752960055695212,
+      "eigenvalue_spacing_ratio": 0.5041420956310203,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 31.962852943714164,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "ifs",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 750.6990000256337,
+    "resonance_descriptor": {
+      "spectral_gap": 0.006752960055695212,
+      "eigenvalue_spacing_ratio": 0.5041420956310203,
+      "eigenphase_spacing_ratio": 6.164736061193141
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 10.607897248548321,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "pascal_mod2",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 16.56580000417307,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0270539894246819,
+      "eigenvalue_spacing_ratio": 0.9575074888111528,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 16.824099509815508,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "pascal_mod2",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 61.28070002887398,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0270539894246819,
+      "eigenvalue_spacing_ratio": 0.9575074888111528,
+      "eigenphase_spacing_ratio": 9.16670305583231
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 9.612702857107118,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "pascal_mod2",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 94.67339998809621,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0056605133042317325,
+      "eigenvalue_spacing_ratio": 0.9858686615256831,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 16.8259295365884,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "pascal_mod2",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 356.7533000023104,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0056605133042317325,
+      "eigenvalue_spacing_ratio": 0.9858686615256831,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 9.612702857107118,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "rule90",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 3.381800022907555,
+    "resonance_descriptor": {
+      "spectral_gap": 6.309253026387308e-53,
+      "eigenvalue_spacing_ratio": 3.1487520781850344,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "decreasing_delocalizing_none",
+      "participation_ratio_final": 27.99999999999999,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "rule90",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 3.440900007262826,
+    "resonance_descriptor": {
+      "spectral_gap": 6.966217853508412e-53,
+      "eigenvalue_spacing_ratio": 45.08571598570562,
+      "eigenphase_spacing_ratio": 1570796326794.8965
+    },
+    "attractor_signature": {
+      "attractor_label": "stable_stable_none",
+      "participation_ratio_final": 1.0,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "rule90",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 2.0045999553985894,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0,
+      "eigenvalue_spacing_ratio": 0.0,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "decreasing_delocalizing_none",
+      "participation_ratio_final": 36.0,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "rule90",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 5.018700030632317,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0,
+      "eigenvalue_spacing_ratio": 0.0,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "stable_stable_none",
+      "participation_ratio_final": 1.0,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "hanoi",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 12.602400034666061,
+    "resonance_descriptor": {
+      "spectral_gap": 0.4352608761041392,
+      "eigenvalue_spacing_ratio": 0.6707203990391264,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 38.80861917431591,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "hanoi",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 50.39379996014759,
+    "resonance_descriptor": {
+      "spectral_gap": 0.4352608761041392,
+      "eigenvalue_spacing_ratio": 0.6707203990391264,
+      "eigenphase_spacing_ratio": 418.1603054632299
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 42.59058779096531,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "hanoi",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 120.54360000183806,
+    "resonance_descriptor": {
+      "spectral_gap": 0.2755026456859896,
+      "eigenvalue_spacing_ratio": 0.6706991116101015,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 71.60091021312805,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "silver",
+    "route": "hanoi",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 409.86159996828064,
+    "resonance_descriptor": {
+      "spectral_gap": 0.2755026456859896,
+      "eigenvalue_spacing_ratio": 0.6706991116101015,
+      "eigenphase_spacing_ratio": 0.24596956158667896
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 76.16808836780633,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "ifs",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 18.863100034650415,
+    "resonance_descriptor": {
+      "spectral_gap": 0.03384902399016177,
+      "eigenvalue_spacing_ratio": 0.488940125098887,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 25.036656880228534,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "ifs",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 92.99129998544231,
+    "resonance_descriptor": {
+      "spectral_gap": 0.03384902399016177,
+      "eigenvalue_spacing_ratio": 0.488940125098887,
+      "eigenphase_spacing_ratio": 2.12928687437982
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 10.60789725608236,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "ifs",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 99.75839999970049,
+    "resonance_descriptor": {
+      "spectral_gap": 0.006752960055695212,
+      "eigenvalue_spacing_ratio": 0.5041420956310203,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 31.962852943714164,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "ifs",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 762.613800005056,
+    "resonance_descriptor": {
+      "spectral_gap": 0.006752960055695212,
+      "eigenvalue_spacing_ratio": 0.5041420956310203,
+      "eigenphase_spacing_ratio": 2.1856524480835646
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 10.607897248548317,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "pascal_mod2",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 15.357900003436953,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0270539894246819,
+      "eigenvalue_spacing_ratio": 0.9575074888111528,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 16.824099509815508,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "pascal_mod2",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 56.90059997141361,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0270539894246819,
+      "eigenvalue_spacing_ratio": 0.9575074888111528,
+      "eigenphase_spacing_ratio": 0.327095169907526
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 9.612702857107116,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "pascal_mod2",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 132.5217999983579,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0056605133042317325,
+      "eigenvalue_spacing_ratio": 0.9858686615256831,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 16.8259295365884,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "pascal_mod2",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 351.51179996319115,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0056605133042317325,
+      "eigenvalue_spacing_ratio": 0.9858686615256831,
+      "eigenphase_spacing_ratio": 5.216709942676788e-11
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 9.612702857107116,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "rule90",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 3.375199972651899,
+    "resonance_descriptor": {
+      "spectral_gap": -3.079238437228603e-54,
+      "eigenvalue_spacing_ratio": 1.5160451980531384,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "decreasing_delocalizing_none",
+      "participation_ratio_final": 27.99999999999999,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "rule90",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 4.242399998474866,
+    "resonance_descriptor": {
+      "spectral_gap": -1.3458329896418732e-53,
+      "eigenvalue_spacing_ratio": 1.0479532252784984,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "stable_stable_none",
+      "participation_ratio_final": 1.0,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "rule90",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 2.235199965070933,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0,
+      "eigenvalue_spacing_ratio": 0.0,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "decreasing_delocalizing_none",
+      "participation_ratio_final": 36.0,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "rule90",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 4.998499993234873,
+    "resonance_descriptor": {
+      "spectral_gap": 0.0,
+      "eigenvalue_spacing_ratio": 0.0,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "stable_stable_none",
+      "participation_ratio_final": 1.0,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "hanoi",
+    "level": 4,
+    "walk_model": "staggered",
+    "compile_time_ms": 10.785399994347245,
+    "resonance_descriptor": {
+      "spectral_gap": 0.4352608761041392,
+      "eigenvalue_spacing_ratio": 0.6707203990391264,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 38.80861917431591,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "hanoi",
+    "level": 4,
+    "walk_model": "coined",
+    "compile_time_ms": 84.80340003734455,
+    "resonance_descriptor": {
+      "spectral_gap": 0.4352608761041392,
+      "eigenvalue_spacing_ratio": 0.6707203990391264,
+      "eigenphase_spacing_ratio": 2.6517646984322965
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 42.59058779096532,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "hanoi",
+    "level": 5,
+    "walk_model": "staggered",
+    "compile_time_ms": 117.78179998509586,
+    "resonance_descriptor": {
+      "spectral_gap": 0.2755026456859896,
+      "eigenvalue_spacing_ratio": 0.6706991116101015,
+      "eigenphase_spacing_ratio": 0.0
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_oscillating_none",
+      "participation_ratio_final": 71.60091021312805,
+      "transfer_class": "none"
+    }
+  },
+  {
+    "angle": "bronze",
+    "route": "hanoi",
+    "level": 5,
+    "walk_model": "coined",
+    "compile_time_ms": 430.1867999602109,
+    "resonance_descriptor": {
+      "spectral_gap": 0.2755026456859896,
+      "eigenvalue_spacing_ratio": 0.6706991116101015,
+      "eigenphase_spacing_ratio": 0.5212468972876838
+    },
+    "attractor_signature": {
+      "attractor_label": "oscillating_localizing_none",
+      "participation_ratio_final": 76.16808836780633,
+      "transfer_class": "none"
+    }
+  }
+]

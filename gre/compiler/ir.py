@@ -45,6 +45,7 @@ class ResonanceDescriptor:
     spectral_moments: Dict[str, float]  # mean, variance, skewness, kurtosis
     spectral_gap: float
     eigenvalue_spacing_ratio: float
+    eigenphase_spacing_ratio: Optional[float]  # s2/s3 from unitary walk operator U
     resonance_frequency: float
     resonance_coupling: float
     num_resonance_bands: int

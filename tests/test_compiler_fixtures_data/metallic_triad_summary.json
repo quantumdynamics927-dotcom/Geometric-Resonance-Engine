@@ -1,0 +1,89 @@
+{
+  "total": 48,
+  "successful": 48,
+  "failed": 0,
+  "angle_averages": {
+    "golden": {
+      "spec_gap": 0.09801000107061243,
+      "ev_spacing": 0.6678714868410112,
+      "evphase_spacing": 98174770434.82199,
+      "entropy": null,
+      "part_ratio": 26.641184039712947,
+      "n_samples": 16
+    },
+    "silver": {
+      "spec_gap": 0.09801000107061243,
+      "ev_spacing": 3.549388989207662,
+      "evphase_spacing": 98174770452.27736,
+      "entropy": null,
+      "part_ratio": 26.641184039712947,
+      "n_samples": 16
+    },
+    "bronze": {
+      "spec_gap": 0.09801000107061243,
+      "ev_spacing": 0.6949846366727237,
+      "evphase_spacing": 0.4884403805089411,
+      "entropy": null,
+      "part_ratio": 26.641184039712947,
+      "n_samples": 16
+    }
+  },
+  "rankings": {
+    "spec_gap": [
+      [
+        "golden",
+        0.09801000107061243
+      ],
+      [
+        "silver",
+        0.09801000107061243
+      ],
+      [
+        "bronze",
+        0.09801000107061243
+      ]
+    ],
+    "ev_spacing": [
+      [
+        "silver",
+        3.549388989207662
+      ],
+      [
+        "bronze",
+        0.6949846366727237
+      ],
+      [
+        "golden",
+        0.6678714868410112
+      ]
+    ],
+    "evphase_spacing": [
+      [
+        "silver",
+        98174770452.27736
+      ],
+      [
+        "golden",
+        98174770434.82199
+      ],
+      [
+        "bronze",
+        0.4884403805089411
+      ]
+    ],
+    "part_ratio": [
+      [
+        "golden",
+        26.641184039712947
+      ],
+      [
+        "silver",
+        26.641184039712947
+      ],
+      [
+        "bronze",
+        26.641184039712947
+      ]
+    ]
+  }
+}
