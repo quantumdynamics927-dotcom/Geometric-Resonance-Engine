@@ -10,9 +10,6 @@ jobs:
   publish:
     name: Publish to PyPI
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/geometric-resonance-engine/
     permissions:
       id-token: write  # required for trusted publisher
     steps:
