@@ -4,6 +4,7 @@ from typing import Dict, Type, List
 
 from .base import FractalGenerator
 from .sierpinski import SierpinskiGenerator
+from .trihex import TriHexSierpinskiGenerator
 
 
 class FractalRegistry:
@@ -30,6 +31,7 @@ class FractalRegistry:
         if cls._initialized:
             return
         cls.register(SierpinskiGenerator)
+        cls.register(TriHexSierpinskiGenerator)
         cls._initialized = True
 
     @classmethod

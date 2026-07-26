@@ -5,7 +5,7 @@
   "angle_averages": {
     "golden": {
       "spec_gap": 0.09801000107061243,
-      "ev_spacing": 0.7305535945850306,
+      "ev_spacing": 0.51003392653975,
       "evphase_spacing": 98174770434.82199,
       "entropy": null,
       "part_ratio": 26.641184039712947,
@@ -15,7 +15,7 @@
     },
     "silver": {
       "spec_gap": 0.09801000107061243,
-      "ev_spacing": 0.7582508254862909,
+      "ev_spacing": 0.6862980721233243,
       "evphase_spacing": 98174770452.27736,
       "entropy": null,
       "part_ratio": 26.641184039712947,
@@ -25,7 +25,7 @@
     },
     "bronze": {
       "spec_gap": 0.09801000107061243,
-      "ev_spacing": 0.7118427033921926,
+      "ev_spacing": 653499628.3275706,
       "evphase_spacing": 0.4884403805089411,
       "entropy": null,
       "part_ratio": 26.641184039712947,
@@ -51,16 +51,16 @@
     ],
     "ev_spacing": [
       [
+        "bronze",
+        653499628.3275706
+      ],
+      [
         "silver",
-        0.7582508254862909
+        0.6862980721233243
       ],
       [
         "golden",
-        0.7305535945850306
-      ],
-      [
-        "bronze",
-        0.7118427033921926
+        0.51003392653975
       ]
     ],
     "evphase_spacing": [

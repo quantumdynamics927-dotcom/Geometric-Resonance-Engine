@@ -344,6 +344,31 @@ class QuantumWalkSimulator:
             probs_history.append(probs)
         return np.array(probs_history)
 
+    def _compute_szegedy_eigenphase_ratio(self) -> Optional[float]:
+        """Compute s₂/s₃ using Szegedy's walk operator.
+
+        Szegedy's walk is unitary on any graph (regular or non-regular):
+          U = exp(i * arccos(P))  where P = D^{-1/2} A D^{-1/2}
+
+        This is the natural coined walk generalisation for non-regular graphs.
+        Used as fallback when the standard shift is non-unitary (degree variance > 0).
+        """
+        try:
+            A = self.adjacency
+            D = np.diag(self.degree)
+            D_inv_sqrt = np.diag(1.0 / (np.sqrt(self.degree) + 1e-12))
+            P = D_inv_sqrt @ A @ D_inv_sqrt  # doubly-stochastic / page-rank matrix
+            # Szegedy operator: U = exp(i * arccos(P))
+            # arccos(P) via eigendecomposition of symmetric P
+            eigvals_P, eigvecs = np.linalg.eigh(P)
+            # arccos of eigenvalues; clamp for numerical stability
+            acos_vals = np.arccos(np.clip(eigvals_P, -1.0, 1.0))
+            ArccosP = eigvecs @ np.diag(acos_vals) @ eigvecs.T
+            U = scipy.linalg.expm(1j * ArccosP)
+            return self._compute_eigenphase_spacing_ratio(U)
+        except Exception:
+            return None
+
     def _compute_eigenphase_spacing_ratio(self, U: np.ndarray) -> Optional[float]:
         """Compute s₂/s₃ from the unitary walk operator U.
 
