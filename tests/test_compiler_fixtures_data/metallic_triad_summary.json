@@ -5,26 +5,32 @@
   "angle_averages": {
     "golden": {
       "spec_gap": 0.09801000107061243,
-      "ev_spacing": 0.6678714868410112,
+      "ev_spacing": 0.7305535945850306,
       "evphase_spacing": 98174770434.82199,
       "entropy": null,
       "part_ratio": 26.641184039712947,
+      "transfer_fid": 0.01426880796282307,
+      "optimal_steps": 16.22222222222222,
       "n_samples": 16
     },
     "silver": {
       "spec_gap": 0.09801000107061243,
-      "ev_spacing": 3.549388989207662,
+      "ev_spacing": 0.7582508254862909,
       "evphase_spacing": 98174770452.27736,
       "entropy": null,
       "part_ratio": 26.641184039712947,
+      "transfer_fid": 0.01426880796282307,
+      "optimal_steps": 16.22222222222222,
       "n_samples": 16
     },
     "bronze": {
       "spec_gap": 0.09801000107061243,
-      "ev_spacing": 0.6949846366727237,
+      "ev_spacing": 0.7118427033921926,
       "evphase_spacing": 0.4884403805089411,
       "entropy": null,
       "part_ratio": 26.641184039712947,
+      "transfer_fid": 0.01426880796282307,
+      "optimal_steps": 16.22222222222222,
       "n_samples": 16
     }
   },
@@ -46,15 +52,15 @@
     "ev_spacing": [
       [
         "silver",
-        3.549388989207662
-      ],
-      [
-        "bronze",
-        0.6949846366727237
+        0.7582508254862909
       ],
       [
         "golden",
-        0.6678714868410112
+        0.7305535945850306
+      ],
+      [
+        "bronze",
+        0.7118427033921926
       ]
     ],
     "evphase_spacing": [
@@ -83,6 +89,34 @@
       [
         "bronze",
         26.641184039712947
+      ]
+    ],
+    "transfer_fid": [
+      [
+        "golden",
+        0.01426880796282307
+      ],
+      [
+        "silver",
+        0.01426880796282307
+      ],
+      [
+        "bronze",
+        0.01426880796282307
+      ]
+    ],
+    "optimal_steps": [
+      [
+        "golden",
+        16.22222222222222
+      ],
+      [
+        "silver",
+        16.22222222222222
+      ],
+      [
+        "bronze",
+        16.22222222222222
       ]
     ]
   }

@@ -21,6 +21,8 @@ class WalkResult:
         participation_ratio: PR = (Σ p_i)² / Σ p_i².
             = N for fully delocalized, → 1 for localized.
         state_transfer_fidelity: |⟨ψ₀|ψ_t⟩|² for specified source→target transfer.
+            Computed from the walk's own state_vector_history (no extra walks).
+        optimal_transfer_steps: Step count t at which |⟨ψ₀|ψ_t⟩|² is maximal.
         eigenstates: Complex eigenstates of the walk operator (if computed).
         eigenphase_spacing_ratio: Ratio s₂/s₃ of eigenphase spacings of the
             unitary walk operator.  Differentiates coin operators (metallic
@@ -33,6 +35,7 @@ class WalkResult:
     state_vector_history: np.ndarray
     participation_ratio: float
     state_transfer_fidelity: Optional[float] = None
+    optimal_transfer_steps: Optional[int] = None
     eigenstates: Optional[np.ndarray] = None
     eigenphase_spacing_ratio: Optional[float] = None
 
@@ -148,11 +151,18 @@ class QuantumWalkSimulator:
             probs[i] = abs(final[i * 2]) ** 2 + abs(final[i * 2 + 1]) ** 2
         probs = probs / np.sum(probs)
 
+        # ---- State transfer fidelity from history ----
+        transfer_fid, optimal_steps = self._compute_transfer_fidelity(
+            history, initial_node, n // 2, is_coined=True
+        )
+
         return WalkResult(
             probabilities=probs,
             position_entropy=self._shannon_entropy(probs),
             state_vector_history=history,
             participation_ratio=self._participation_ratio(probs),
+            state_transfer_fidelity=transfer_fid,
+            optimal_transfer_steps=optimal_steps,
             eigenphase_spacing_ratio=eigenphase_spacing_ratio,
         )
 
@@ -266,14 +276,73 @@ class QuantumWalkSimulator:
             # Fully destructive interference: fall back to uniform
             probs = np.ones(n) / n
 
+        # ---- State transfer fidelity from history ----
+        transfer_fid, optimal_steps = self._compute_transfer_fidelity(
+            history, initial_node, n // 2, is_coined=False
+        )
+
         return WalkResult(
             probabilities=probs,
             position_entropy=self._shannon_entropy(probs),
             state_vector_history=history,
             participation_ratio=self._participation_ratio(probs),
+            state_transfer_fidelity=transfer_fid,
+            optimal_transfer_steps=optimal_steps,
             eigenstates=None,
             eigenphase_spacing_ratio=None,
         )
+
+    def _compute_transfer_fidelity(
+        self,
+        history: np.ndarray,
+        source: int,
+        target: int,
+        is_coined: bool,
+    ) -> tuple[Optional[float], Optional[int]]:
+        """Scan state_vector_history for max probability of being at target.
+
+        Uses _position_probability_history to get proper position probabilities
+        for both coined and staggered walks, avoiding spurious amplification
+        from non-unitary shift operators on irregular graphs.
+        Returns (max_fidelity, optimal_step).
+        """
+        probs_history = self._position_probability_history(history, is_coined)
+        max_fid = 0.0
+        optimal_steps = None
+        n = probs_history.shape[1]
+        if target >= n:
+            return (None, None)
+        for step, probs in enumerate(probs_history):
+            fid = float(probs[target])
+            if fid > max_fid:
+                max_fid = fid
+                optimal_steps = step
+        return (float(max_fid) if optimal_steps is not None else None, optimal_steps)
+
+    def _position_probability_history(
+        self,
+        history: np.ndarray,
+        is_coined: bool,
+    ) -> np.ndarray:
+        """Extract position probability histories from state_vector_history.
+
+        Returns (steps+1, n) array where row t is the position probability
+        distribution at step t.
+        """
+        n = len(history[0]) // 2 if is_coined else len(history[0])
+        probs_history = []
+        for state in history:
+            if is_coined:
+                probs = np.zeros(n)
+                for i in range(n):
+                    probs[i] = abs(state[i * 2]) ** 2 + abs(state[i * 2 + 1]) ** 2
+            else:
+                probs = np.abs(state) ** 2
+            total = np.sum(probs)
+            if total > 1e-15:
+                probs /= total
+            probs_history.append(probs)
+        return np.array(probs_history)
 
     def _compute_eigenphase_spacing_ratio(self, U: np.ndarray) -> Optional[float]:
         """Compute s₂/s₃ from the unitary walk operator U.

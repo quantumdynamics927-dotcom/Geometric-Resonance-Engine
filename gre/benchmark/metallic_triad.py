@@ -93,6 +93,7 @@ def run_sweep():
                         rd = result.resonance_descriptor
                         att = result.attractor_signature
 
+                        wr = result.walk_results[walk_model].walk_result
                         record: dict[str, Any] = {
                             "angle": angle,
                             "route": route,
@@ -117,6 +118,12 @@ def run_sweep():
                                 ),
                                 "transfer_class": att.transfer_class if att else None,
                             },
+                            "state_transfer_fidelity": (
+                                wr.state_transfer_fidelity if wr else None
+                            ),
+                            "optimal_transfer_steps": (
+                                wr.optimal_transfer_steps if wr else None
+                            ),
                         }
                         status = "OK"
 
@@ -171,6 +178,10 @@ def _rank_by_metric_angle(results, metric, higher=True):
             v = r.get("resonance_descriptor", {}).get("eigenphase_spacing_ratio")
         elif metric == "part_ratio":
             v = r.get("attractor_signature", {}).get("participation_ratio_final")
+        elif metric == "transfer_fid":
+            v = r.get("state_transfer_fidelity")
+        elif metric == "optimal_steps":
+            v = r.get("optimal_transfer_steps")
         else:
             v = None
         if v is not None:
@@ -204,7 +215,7 @@ def analyse(results):
     }
 
     for angle, records in by_angle.items():
-        sg_vals, es_vals, epr_vals, pr_vals = [], [], [], []
+        sg_vals, es_vals, epr_vals, pr_vals, tf_vals, ot_vals = [], [], [], [], [], []
         for r in records:
             rd = r.get("resonance_descriptor", {})
             att = r.get("attractor_signature", {})
@@ -212,6 +223,8 @@ def analyse(results):
             es = rd.get("eigenvalue_spacing_ratio")
             epr = rd.get("eigenphase_spacing_ratio")
             pr = att.get("participation_ratio_final")
+            tf = r.get("state_transfer_fidelity")
+            ot = r.get("optimal_transfer_steps")
             if sg is not None:
                 sg_vals.append(sg)
             if es is not None:
@@ -220,6 +233,10 @@ def analyse(results):
                 epr_vals.append(epr)
             if pr is not None:
                 pr_vals.append(pr)
+            if tf is not None:
+                tf_vals.append(tf)
+            if ot is not None:
+                ot_vals.append(ot)
 
         def mean(vals):
             return float(np.mean(vals)) if vals else None
@@ -231,10 +248,13 @@ def analyse(results):
             "evphase_spacing": mean(epr_vals),
             "entropy":    None,
             "part_ratio": mean(pr_vals),
+            "transfer_fid": mean(tf_vals),
+            "optimal_steps": mean(ot_vals),
             "n_samples":  len(records),
         }
 
-    for metric in ["spec_gap", "ev_spacing", "evphase_spacing", "part_ratio"]:
+    for metric in ["spec_gap", "ev_spacing", "evphase_spacing",
+                   "part_ratio", "transfer_fid", "optimal_steps"]:
         ranked = _rank_by_metric_angle(valid, metric, higher=True)
         summary["rankings"][metric] = ranked
 
@@ -251,7 +271,8 @@ def print_analysis(summary):
     print()
     print("Angle averages across all (route, level, model) combinations:")
     print()
-    header = ["angle", "spec_gap", "L2/L3", "s2/s3", "particip_ratio", "n"]
+    header = ["angle", "spec_gap", "L2/L3", "s2/s3", "transfer_fid",
+              "opt_steps", "particip_ratio", "n"]
     data_rows = []
     for angle, av in summary["angle_averages"].items():
         data_rows.append([
@@ -259,6 +280,8 @@ def print_analysis(summary):
             f"{av['spec_gap']:.5f}" if av['spec_gap'] is not None else "N/A",
             f"{av['ev_spacing']:.5f}" if av['ev_spacing'] is not None else "N/A",
             f"{av['evphase_spacing']:.5f}" if av.get('evphase_spacing') is not None else "N/A",
+            f"{av['transfer_fid']:.5f}" if av.get('transfer_fid') is not None else "N/A",
+            f"{av['optimal_steps']:.1f}" if av.get('optimal_steps') is not None else "N/A",
             f"{av['part_ratio']:.5f}" if av['part_ratio'] is not None else "N/A",
             str(av["n_samples"]),
         ])
@@ -273,13 +296,18 @@ def print_analysis(summary):
             "ev_spacing": "eigenvalue spacing ratio (L2/L3) — Laplacian",
             "evphase_spacing": "eigenphase spacing ratio (s2/s3) — U operator",
             "part_ratio": "participation ratio",
+            "transfer_fid": "state transfer fidelity |amp|^2",
+            "optimal_steps": "optimal transfer step count",
         }.get(metric, metric)
         print(f"  {label}:")
         if not ranked:
             print("    (no data)")
         else:
             for i, (angle, val) in enumerate(ranked, 1):
-                print(f"    {i}. {angle:7s}  {val:.5f}")
+                if metric == "optimal_steps":
+                    print(f"    {i}. {angle:7s}  {val:.1f}")
+                else:
+                    print(f"    {i}. {angle:7s}  {val:.5f}")
         print()
 
 
