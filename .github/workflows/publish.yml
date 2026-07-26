@@ -1,0 +1,35 @@
+name: Publish to PyPI
+
+on:
+  push:
+    tags:
+      - "v*"  # e.g. v0.1.0, v0.1.1
+
+jobs:
+  publish:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/geometric-resonance-engine/
+    permissions:
+      id-token: write  # required for trusted publisher
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: pip install build hatchling
+
+      - name: Build distribution
+        run: python -m build --no-isolation
+
+      - name: Publish to PyPI
+        uses: pypi/publish-python-action@v5
+        with:
+          password: ${{ secrets.OIDC_TOKEN }}  # trusted publisher — no password needed
