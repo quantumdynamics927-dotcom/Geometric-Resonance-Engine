@@ -10,6 +10,8 @@ jobs:
   publish:
     name: Publish to PyPI
     runs-on: ubuntu-latest
+    environment:
+      name: pypi
     permissions:
       id-token: write  # required for trusted publisher
     steps:
