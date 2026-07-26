@@ -30,6 +30,4 @@ jobs:
         run: python -m build --no-isolation
 
       - name: Publish to PyPI
-        uses: pypi/publish-python-action@v5
-        with:
-          password: ${{ secrets.OIDC_TOKEN }}  # trusted publisher — no password needed
+        uses: pypa/gh-action-pypi-publish@release/v1
