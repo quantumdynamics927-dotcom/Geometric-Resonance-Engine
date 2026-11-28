@@ -6,29 +6,23 @@
 
 **GRE** — a Python library and research platform for fractal-graph quantum information architecture, built around the Sierpinski triangle as a canonical information geometry. It models quantum walks on fractal graphs, extracts resonance descriptors and attractor signatures from the walk operator spectrum, and maintains a curated corpus of prior experimental data.
 
-## Core Research Questions
+## Installation
 
-- Does the Sierpinski graph produce a depth-invariant fixed point at 1/φ ≈ 0.618?
-- Can fractal geometry serve as a decoherence-free subspace architecture?
-- Which of 7 independent mathematical routes to the Sierpinski triangle converges experimentally?
-- How do metallic coin angles (golden, silver, bronze) affect quantum walk spectral dynamics on fractal graphs?
-
-## Architecture
-
-```
-gre/
-├── core/           Data models: Node, Edge, GraphModel, CircuitModel
-├── fractals/       Generators: FractalRegistry, 7 Sierpinski routes
-├── simulation/     QuantumWalkSimulator (coined + staggered), entropy metrics
-├── quantum/       Circuit mapping: FractalGateLibrary, QuantumWalkCircuitBuilder
-├── compiler/       GRC pipeline: GeometryCompiler, ResonanceDescriptorComputer,
-│                   AttractorSignatureClassifier, ResonanceDescriptor, WalkResult
-├── benchmark/      Metallic-triad sweep: metallic_triad.py (48-combination grid)
-└── research/       Corpus: HardwareRunRecord, SierpinskiExperimentRecord,
-                    CalibrationSnapshot, provenance chain, query API
+```bash
+pip install geometric-resonance-engine
 ```
 
-## The GRC Pipeline
+For development, install from source with the test tooling:
+
+```bash
+git clone https://github.com/quantumdynamics927-dotcom/Geometric-Resonance-Engine.git
+cd Geometric-Resonance-Engine
+pip install -e ".[dev]"
+```
+
+Requirements: Python 3.10+, Qiskit 1.0+, qiskit-ibm-provider 0.7+, NumPy 1.26+, SciPy 1.11+, Pydantic 2.5+, Matplotlib 3.8+, Plotly 5.18+, and tqdm 4.66+. See `pyproject.toml` for the authoritative dependency list.
+
+## Quickstart
 
 `GeometryCompiler.compile()` is the main entry point:
 
@@ -50,6 +44,28 @@ att = result.attractor_signature    # entropy_trajectory, transfer_class, …
 ```
 
 Returns a `CompilationResult` containing graph structure, symmetry sectors, multiscale partitions, per-strategy walk results, resonance fingerprints, and attractor labels.
+
+## Core Research Questions
+
+- Does the Sierpinski graph produce a depth-invariant fixed point at 1/φ ≈ 0.618?
+- Can fractal geometry serve as a decoherence-free subspace architecture?
+- Which of 7 independent mathematical routes to the Sierpinski triangle converges experimentally?
+- How do metallic coin angles (golden, silver, bronze) affect quantum walk spectral dynamics on fractal graphs?
+
+## Architecture
+
+```
+gre/
+├── core/           Data models: Node, Edge, GraphModel, CircuitModel
+├── fractals/       Generators: FractalRegistry, 7 Sierpinski routes
+├── simulation/     QuantumWalkSimulator (coined + staggered), entropy metrics
+├── quantum/       Circuit mapping: FractalGateLibrary, QuantumWalkCircuitBuilder
+├── compiler/       GRC pipeline: GeometryCompiler, ResonanceDescriptorComputer,
+│                   AttractorSignatureClassifier, ResonanceDescriptor, WalkResult
+├── benchmark/      Metallic-triad sweep: metallic_triad.py (48-combination grid)
+└── research/       Corpus: HardwareRunRecord, SierpinskiExperimentRecord,
+                    CalibrationSnapshot, provenance chain, query API
+```
 
 ## Metallic-Angle Triad
 
@@ -101,19 +117,19 @@ Output saved to `tests/test_compiler_fixtures_data/metallic_triad_sweep.json` an
 
 ## Research Corpus
 
-The corpus (`imports/`) contains 48 artifacts across 6 projects:
+The research corpus lives in a **local, gitignored `imports/` directory**; it is not shipped in the GitHub repository or the PyPI package. In a working checkout with the corpus populated, it currently contains **789 JSON files across six project collections** (`calibration`, `ibm_quantum`, `merkaba`, `qsg`, `sierpinski`, `tmt`):
 
 - **IBM Quantum hardware runs** on ibm_herron (kingston, fez), ibm_eagle, ibm_falcon, and simulators
 - **Sierpinski experiments** at recursion levels 3–6 across 5 routes (IFS, Pascal, Rule 90, Hanoi, chaos game)
 - **Calibration snapshots** with physical T1/T2 data for ibmq_perth and ibmq_guadalupe
 - **Phi-encoding circuits** (merkaba, tmt projects)
 
-Query the corpus:
+Query the corpus when a local `imports/` tree is present:
 
 ```python
 from gre.research import load_corpus, query_runs
 
-corpus, catalog, stats = load_corpus()
+corpus, catalog, stats = load_corpus()  # or load_corpus(imports_dir=...)
 
 # Find all ibm_kingston runs
 runs = query_runs(backend="ibm_kingston")
@@ -126,22 +142,6 @@ comparison = compare_to_generated(graph_nodes=33, depth=3, backend="ibmq_qasm_si
 ```
 
 See `docs/corpus_taxonomy.md` for evidence classification (historical_real / synthetic_seed / derived_summary) and validation tier definitions.
-
-## Installation
-
-```bash
-pip install geometric-resonance-engine
-```
-
-For development, install from source with the test tooling:
-
-```bash
-git clone https://github.com/quantumdynamics927-dotcom/Geometric-Resonance-Engine.git
-cd Geometric-Resonance-Engine
-pip install -e ".[dev]"
-```
-
-Requirements: Python 3.10+, Qiskit 1.x, NumPy, SciPy, Pydantic 2.x
 
 ## Running Tests
 
