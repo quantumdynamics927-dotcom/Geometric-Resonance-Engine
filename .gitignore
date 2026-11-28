@@ -20,6 +20,11 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
 # Testing
 .pytest_cache/
 .coverage

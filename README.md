@@ -1,5 +1,8 @@
 # Geometric Resonance Engine
 
+[![PyPI](https://img.shields.io/pypi/v/geometric-resonance-engine)](https://pypi.org/project/geometric-resonance-engine/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 **GRE** — a Python library and research platform for fractal-graph quantum information architecture, built around the Sierpinski triangle as a canonical information geometry. It models quantum walks on fractal graphs, extracts resonance descriptors and attractor signatures from the walk operator spectrum, and maintains a curated corpus of prior experimental data.
 
 ## Core Research Questions
@@ -126,7 +129,15 @@ See `docs/corpus_taxonomy.md` for evidence classification (historical_real / syn
 ## Installation
 
 ```bash
-pip install -e .
+pip install geometric-resonance-engine
+```
+
+For development, install from source with the test tooling:
+
+```bash
+git clone https://github.com/quantumdynamics927-dotcom/Geometric-Resonance-Engine.git
+cd Geometric-Resonance-Engine
+pip install -e ".[dev]"
 ```
 
 Requirements: Python 3.10+, Qiskit 1.x, NumPy, SciPy, Pydantic 2.x
@@ -137,7 +148,7 @@ Requirements: Python 3.10+, Qiskit 1.x, NumPy, SciPy, Pydantic 2.x
 pytest tests/ -v
 ```
 
-Current: 119 tests passing.
+Current: 153 tests passing.
 
 ## Key Design Decisions
 
