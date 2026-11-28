@@ -1,6 +1,6 @@
 """Geometric Resonance Engine — fractal geometry as physical-information architecture."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 from gre.core.geometry import GeometryModel, Node, Edge, GeometryMeta
 from gre.core.graph import GraphModel
