@@ -494,7 +494,7 @@ A systematic survey of all available raw source directories was conducted to ide
 | Jobs/ | 0 | 0 | 0 | 235 IBM sampler jobs; qubit counts dominated by 5q (75 jobs) |
 | docasne/ | 0 | 0 | 0 | 4 sampler jobs (ibm_marrakesh) |
 | consolidated/ | 0 | 0 | 0 | 193 files; heterogeneous (consciousness experiments, DNA analysis, mitigation results) — no fractal circuit jobs |
-| E:/AGI model/data/ | — | — | — | Parent directory only; no additional subdirectories |
+| ./data/ | — | — | — | Parent directory only; no additional subdirectories |
 
 **Conclusion:** No additional hardware-executable fractal circuit artifacts for pascal_mod2, hanoi, or rule90 exist in the available source directories. The imbalance reflects the original experimental design, not incomplete import coverage.
 

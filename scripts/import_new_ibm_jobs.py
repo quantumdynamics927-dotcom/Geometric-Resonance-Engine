@@ -3,11 +3,11 @@
 
 Five source directories are supported, importable in recommended sequence:
 
-  1. Jobs/         (E:/AGI model/data/Jobs/)         — 235 sampler jobs, ibm_fez/torino/marrakesh
-  2. docasne/      (E:/AGI model/data/docasne/)      — 8 sampler jobs, ibm_fez/marrakesh
-  3. consolidated/  (E:/AGI model/data/consolidated/) — 149 properly-serialized jobs
+  1. Jobs/         (./data/Jobs/)         — 235 sampler jobs, ibm_fez/torino/marrakesh
+  2. docasne/      (./data/docasne/)      — 8 sampler jobs, ibm_fez/marrakesh
+  3. consolidated/  (./data/consolidated/) — 149 properly-serialized jobs
   4. broken_consolidated/                            — 43 consolidated jobs with bound-method backend
-  5. legacy/       (D:/Somnath-PROJECT/*/)           — original Somnath import paths
+  5. legacy/       (./legacy/*/)           — original legacy import paths
 
 For each job:
   1. Read the -info.json to get backend, date, shots, program type
@@ -28,6 +28,7 @@ import argparse
 import base64
 import enum
 import json
+import os
 import re
 import struct
 import sys
@@ -58,14 +59,17 @@ from gre.research.provenance import ProvenanceSidecar, TransformStep
 # Source directories
 # ---------------------------------------------------------------------------
 
+DATA_ROOT = Path(os.environ.get("GRE_DATA_DIR", "./data"))
+LEGACY_ROOT = Path(os.environ.get("GRE_LEGACY_DIR", "./legacy"))
+
 SOURCES = {
-    "jobs": Path("E:/AGI model/data/Jobs/"),
-    "docasne": Path("E:/AGI model/data/docasne/"),
-    "consolidated": Path("E:/AGI model/data/consolidated/"),
+    "jobs": DATA_ROOT / "Jobs",
+    "docasne": DATA_ROOT / "docasne",
+    "consolidated": DATA_ROOT / "consolidated",
     # Legacy paths from the original import script
-    "legacy_somnath": Path("D:/Somnath-PROJECT/qasmsierpinski_tmt_phase4s_ibm_kin/"),
-    "legacy_jobs_check": Path("D:/Somnath-PROJECT/Jobs-to-check/"),
-    "legacy_jobs": Path("D:/Somnath-PROJECT/Jobs/"),
+    "legacy_qpy": LEGACY_ROOT / "qasmsierpinski_tmt_phase4s_ibm_kin",
+    "legacy_jobs_check": LEGACY_ROOT / "Jobs-to-check",
+    "legacy_jobs": LEGACY_ROOT / "Jobs",
 }
 
 
@@ -425,7 +429,7 @@ def parse_ibm_runtime_v2(info: dict, result_data: dict | None, source_path: Path
 
 
 def parse_legacy_format(info: dict, result_data: dict | None, source_path: Path) -> JobInfo | None:
-    """Parse the legacy Somnath QPY format (D:/Somnath-PROJECT/*/).
+    """Parse the legacy QPY format (./legacy/*/).
 
     info keys: id, backend, params{quantum_program{items{circuit{circuit_b64|openqasm}}}}
     """
@@ -769,7 +773,7 @@ def create_sierpinski_record(info: JobInfo) -> SierpinskiExperimentRecord:
 
 def _build_provenance(info: JobInfo) -> ProvenanceSidecar:
     return ProvenanceSidecar(
-        source_project="somnath-import",
+        source_project="legacy-import",
         source_artifact_id=info.job_id,
         source_path=info.source_path,
         source_commit="",
@@ -858,7 +862,7 @@ def find_job_pairs(base_dir: Path, pattern: str = "*-info.json"):
 
 
 def detect_format(info: dict) -> str:
-    """Detect whether info uses IBM Runtime v2 or legacy Somnath format."""
+    """Detect whether info uses IBM Runtime v2 or legacy QPY format."""
     params = info.get("params") or {}
     if isinstance(params, dict):
         if "pubs" in params:
@@ -976,7 +980,7 @@ def _write_job_to_corpus(job: JobInfo):
 def _write_provenance(job: JobInfo, out_file: Path) -> None:
     from datetime import datetime, timezone
     sidecar = ProvenanceSidecar(
-        source_project="somnath-import",
+        source_project="legacy-import",
         source_artifact_id=job.job_id,
         source_path=job.source_path,
         source_date=job.created[:10] if job.created else "",
@@ -1032,7 +1036,7 @@ def main():
         "-s",
         action="append",
         dest="sources",
-        help="Source to import (jobs, docasne, consolidated, broken_consolidated, legacy_somnath). "
+        help="Source to import (jobs, docasne, consolidated, broken_consolidated, legacy_qpy). "
              "Can be passed multiple times. Omit to import all.",
     )
     parser.add_argument(
