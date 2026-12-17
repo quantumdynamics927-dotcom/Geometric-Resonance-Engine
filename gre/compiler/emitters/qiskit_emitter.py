@@ -1,6 +1,9 @@
 from ..ir import CompilationResult
 from typing import Optional
 
+import numpy as np
+import scipy.linalg
+
 
 class QiskitCircuitEmitter:
     """Emit QuantumCircuit from CompilationResult via QuantumWalkCircuitBuilder.
@@ -65,16 +68,24 @@ class QiskitCircuitEmitter:
             return None
 
         n = result.graph.adjacency.shape[0]
+        # One-hot position encoding: one qubit per graph node.
         qc = QuantumCircuit(n)
 
         # Compute normalized Laplacian
         adj = result.graph.adjacency
         deg = np.diag(np.array(adj.sum(axis=1)).flatten())
-        import numpy as np
         D_inv_sqrt = np.diag(1.0 / (np.sqrt(np.diag(deg)) + 1e-12))
         L_sym = np.eye(n) - D_inv_sqrt @ adj @ D_inv_sqrt
 
         # Walk unitary: exp(-i * π/2 * L_sym)
         walk_unitary = scipy.linalg.expm(-1j * np.pi / 2 * L_sym)
-        qc.append(UnitaryGate(walk_unitary), qc.qubits)
+
+        # walk_unitary is n x n (node space), but a circuit on n qubits has
+        # Hilbert-space dimension 2**n. Embed the node-space operator into the
+        # one-hot subspace span{|2**k>} and act as identity elsewhere.
+        dim = 2 ** n
+        embedded = np.eye(dim, dtype=complex)
+        one_hot = [1 << k for k in range(n)]
+        embedded[np.ix_(one_hot, one_hot)] = walk_unitary
+        qc.append(UnitaryGate(embedded), qc.qubits)
         return qc
