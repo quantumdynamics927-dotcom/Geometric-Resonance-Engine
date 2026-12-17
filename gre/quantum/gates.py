@@ -22,6 +22,7 @@ try:
         CXGate, CZGate, RXGate, RYGate, RZGate,
         CU1Gate, CU3Gate, CRXGate, CRYGate, CRZGate,
         PhaseGate, U1Gate, U2Gate, U3Gate,
+        UnitaryGate,
     )
 except ImportError:
     Gate = None
@@ -260,7 +261,8 @@ class FractalGateLibrary:
             return HGate()  # Simplified; real grover uses multi-qubit diff
 
         elif spec.name == "partial_swap_pi_4":
-            return RZGate(np.pi / 4)
+            # 2-qubit partial SWAP built from the declared 4x4 unitary.
+            return UnitaryGate(spec.unitary, label="partial_swap_pi_4")
 
         elif spec.name == "fractal_phase":
             if len(params) < 1:

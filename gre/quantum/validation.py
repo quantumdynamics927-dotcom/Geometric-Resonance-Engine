@@ -18,7 +18,6 @@ import numpy as np
 try:
     from qiskit import QuantumCircuit
     from qiskit.providers import Backend
-    from qiskit.providers.models import Qobj
     from qiskit.result import Result
     from qiskit.quantum_info import Statevector
 except ImportError:
@@ -241,9 +240,11 @@ class HardwareValidationRunner:
     def _get_backend(self, backend_type: ExecutionBackend):
         """Get a Qiskit backend for the given type."""
         if backend_type == ExecutionBackend.IBM_QASM_SIMULATOR:
+            # No IBM credentials configured: use the local BasicProvider
+            # simulator ("statevector_simulator" is not provided by it).
             from qiskit.providers.basic_provider import BasicProvider
             provider = BasicProvider()
-            return provider.get_backend("statevector_simulator")
+            return provider.get_backend("basic_simulator")
 
         elif backend_type == ExecutionBackend.AER_SIMULATOR:
             from qiskit_aer import Aer
@@ -256,7 +257,7 @@ class HardwareValidationRunner:
         elif backend_type == ExecutionBackend.LOCAL_STATEVECTOR:
             from qiskit.providers.basic_provider import BasicProvider
             provider = BasicProvider()
-            return provider.get_backend("statevector_simulator")
+            return provider.get_backend("basic_simulator")
 
         else:
             raise ValueError(f"Unsupported backend type: {backend_type}")

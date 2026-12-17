@@ -305,12 +305,12 @@ class QuantumWalkCircuitBuilder:
         Implements: if control=0, swap(qubit1, qubit2); else identity.
         Decomposed into basis gates.
         """
-        # Simplified partial swap using CNOT chain
-        qc.cx(qubit1, qubit2)
-        qc.cx(control, qubit1)
-        qc.cx(qubit2, qubit1)
-        qc.cx(control, qubit2)
-        qc.cx(qubit1, qubit2)
+        # 0-controlled SWAP: swap qubit1 and qubit2 only when control == 0.
+        # X on the control turns the Fredkin (1-controlled SWAP) into a
+        # 0-controlled SWAP, so control == 1 acts as the identity.
+        qc.x(control)
+        qc.cswap(control, qubit1, qubit2)
+        qc.x(control)
 
     def _append_staggered_phases(
         self,
