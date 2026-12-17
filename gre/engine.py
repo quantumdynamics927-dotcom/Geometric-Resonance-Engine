@@ -135,7 +135,7 @@ class GeometricResonanceEngine:
         return CompilerFacade(self)
 
 
-class CompilerFacade:
+class SimulationFacade:
     """Facade for simulation operations."""
 
     def __init__(self, engine: GeometricResonanceEngine):
