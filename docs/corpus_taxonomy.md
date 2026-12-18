@@ -61,7 +61,7 @@ historical_real examples:
 
 ```
 synthetic_seed examples:
-  - merkaba-phi-encoding-17q (shots=0, fidelity=null, QASM circuit definition)
+  - 17-qubit phi-encoding reference (shots=0, fidelity=null, QASM circuit definition)
   - phi-encoding-circuit-5q (shots=0, fidelity=null, OPENQASM 3.0 circuit)
 ```
 
@@ -213,7 +213,7 @@ python -m gre.research.corpus_report --verbose
 # Look for "Quality Gate: Measured-Tier Ready" section
 ```
 
-**Current status**: 22/27 artifacts are measured-tier ready. The 5 not-ready are all calibration metadata records (which don't execute on hardware and don't have execution metrics) plus `phi-scaling-tmt-001` which is its own calibration reference.
+**Current status**: 22/27 artifacts are measured-tier ready. The 5 not-ready are all calibration metadata records (which don't execute on hardware and don't have execution metrics) plus one phi-scaling calibration record which is its own calibration reference.
 
 ---
 
@@ -266,7 +266,7 @@ Does the artifact have metrics compared to theory?
 | Evidence Class | Count | Artifacts |
 |---------------|-------|-----------|
 | historical_real | 19 | All QSG, IBM Quantum, and calibration records |
-| synthetic_seed | 3 | merkaba-phi-encoding-17q, merkaba-phi-encoding-27q, phi-encoding-circuit-5q |
+| synthetic_seed | 3 | 17-qubit phi-encoding reference, 27-qubit phi-encoding reference, phi-encoding-circuit-5q |
 | derived_summary | 0 | None yet — future planned for cross-run analyses |
 
 | Validation Tier | Count | Notes |
@@ -288,7 +288,7 @@ Does the artifact have metrics compared to theory?
 | ibm_falcon | 3 | ibmq_lima, ibmq_manila, qsg-run-044 |
 | ibm_eagle | 1 | qsg-run-043 (ibmq_guadalupe) |
 | simulator | 11 | QASM simulator runs |
-| unknown | 1 | phi-scaling-tmt-001 (metadata calibration) |
+| unknown | 1 | one phi-scaling calibration record (metadata calibration) |
 
 ---
 

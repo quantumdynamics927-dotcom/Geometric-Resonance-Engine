@@ -254,12 +254,24 @@ def process_hardware_run_record(record_path: Path) -> tuple[bool, dict | None]:
     return True, data
 
 
+def _iter_project_dirs():
+    """Yield project directories under IMPORTS_DIR, excluding templates and metadata collections."""
+    if not IMPORTS_DIR.exists():
+        return
+    for proj_dir in sorted(IMPORTS_DIR.iterdir()):
+        if not proj_dir.is_dir() or proj_dir.name.startswith("_"):
+            continue
+        if proj_dir.name in {"calibration", "ibm_quantum"}:
+            continue
+        yield proj_dir
+
+
 def process_all():
     """Scan all import projects and backfill lambda2."""
     total_changed = total_skipped = total_failed = 0
 
-    for project in ["sierpinski", "qsg", "tmt"]:
-        proj_dir = IMPORTS_DIR / project
+    for proj_dir in _iter_project_dirs():
+        project = proj_dir.name
         if not proj_dir.exists():
             continue
 
@@ -323,8 +335,8 @@ def _dry_run():
             print(f"  {nodes:4d} nodes  {route:12s} L{level}: lambda2={lam2:.6f}" if lam2 else f"  {nodes:4d}  {route} L{level}: N/A")
     print()
 
-    for project in ["sierpinski", "qsg", "tmt"]:
-        proj_dir = IMPORTS_DIR / project
+    for proj_dir in _iter_project_dirs():
+        project = proj_dir.name
         if not proj_dir.exists():
             continue
         json_files = [

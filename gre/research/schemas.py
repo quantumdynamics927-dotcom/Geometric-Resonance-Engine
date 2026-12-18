@@ -120,7 +120,7 @@ class ExperimentMetadata:
 
     Attributes:
         experiment_id: Unique identifier for this run (e.g., "qsg-run-042").
-        project: Source project name (e.g., "qsg", "sierpinski", "tmt").
+        project: Source project name (e.g., "qsg", "sierpinski", "phi_encoding").
         date: ISO-8601 date string when the run was executed.
         hypothesis_tag: Primary hypothesis this run was testing.
         circuit_family: Circuit family used.

@@ -62,12 +62,21 @@ from gre.research.provenance import ProvenanceSidecar, TransformStep
 DATA_ROOT = Path(os.environ.get("GRE_DATA_DIR", "./data"))
 LEGACY_ROOT = Path(os.environ.get("GRE_LEGACY_DIR", "./legacy"))
 
+
+def _find_legacy_phase4_dir() -> Path:
+    """Locate the legacy phase-4 QPY directory without hardcoding its name."""
+    for candidate in sorted(LEGACY_ROOT.glob("*phase4*")):
+        if candidate.is_dir():
+            return candidate
+    return LEGACY_ROOT / "phase4s"
+
+
 SOURCES = {
     "jobs": DATA_ROOT / "Jobs",
     "docasne": DATA_ROOT / "docasne",
     "consolidated": DATA_ROOT / "consolidated",
     # Legacy paths from the original import script
-    "legacy_qpy": LEGACY_ROOT / "qasmsierpinski_tmt_phase4s_ibm_kin",
+    "legacy_qpy": _find_legacy_phase4_dir(),
     "legacy_jobs_check": LEGACY_ROOT / "Jobs-to-check",
     "legacy_jobs": LEGACY_ROOT / "Jobs",
 }
@@ -370,7 +379,7 @@ def parse_ibm_runtime_v2(info: dict, result_data: dict | None, source_path: Path
         route = _infer_route(source_path)
         hypothesis_tag = "sierpinski_depth_invariant"
     elif is_phi_encoded or has_conditional:
-        project = "tmt"
+        project = "phi_encoding"
         circuit_family = "phi_encoding"
         hypothesis_tag = "phi_encoding"
         route = "phi"
@@ -474,7 +483,7 @@ def parse_legacy_format(info: dict, result_data: dict | None, source_path: Path)
             if "sierpinski" in cl or "ifs" in cl:
                 is_sierpinski = True
                 circuit_family = "fractal_walk"
-            elif "phi" in cl or "merkaba" in cl:
+            elif "phi" in cl:
                 is_phi_encoded = True
 
     if is_sierpinski:
@@ -483,7 +492,7 @@ def parse_legacy_format(info: dict, result_data: dict | None, source_path: Path)
         hypothesis_tag = "sierpinski_depth_invariant"
         depth = _infer_depth(source_path, qprog)
     elif is_phi_encoded or has_conditional:
-        project = "tmt"
+        project = "phi_encoding"
         circuit_family = "phi_encoding"
         hypothesis_tag = "phi_encoding"
         route = "phi"
@@ -954,7 +963,7 @@ def import_jobs(
 def _write_job_to_corpus(job: JobInfo):
     project_map = {
         "sierpinski": "sierpinski",
-        "tmt": "tmt",
+        "phi_encoding": "phi_encoding",
         "qsg": "qsg",
     }
     proj_dir = project_map.get(job.project, "qsg")
@@ -1046,7 +1055,7 @@ def main():
     )
     parser.add_argument(
         "--project",
-        help="Filter by project (sierpinski, tmt, qsg)",
+        help="Filter by project (sierpinski, phi_encoding, qsg)",
     )
     args = parser.parse_args()
 

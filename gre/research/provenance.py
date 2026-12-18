@@ -57,7 +57,7 @@ class ProvenanceSidecar:
 
     Attributes:
         source_project: Name of the originating project (e.g., "qsg",
-            "sierpinski", "tmt").
+            "sierpinski", "phi_encoding").
         source_artifact_id: Artifact ID within the source project.
         source_path: Original file path or reference within source project.
         source_commit: Git commit hash in source project (if applicable).

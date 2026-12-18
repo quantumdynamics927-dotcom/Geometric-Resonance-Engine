@@ -481,7 +481,7 @@ is_diff = comparison.is_measurably_different()  # uses spectral_gap vs corpus IQ
 |---------|-----------|--------|
 | sierpinski | 57 | ifs (53), pascal_mod2 (2), hanoi (1), rule90 (1) |
 | qsg | 300 | mixed |
-| tmt | 21 | mixed |
+| phi_encoding | 21 | mixed |
 
 **Preliminary conclusions (N<5 per route):** The hanoi, pascal_mod2, and rule90 route conclusions below are preliminary and should not be treated as statistically confirmed findings until more hardware artifacts for those routes exist in the corpus.
 

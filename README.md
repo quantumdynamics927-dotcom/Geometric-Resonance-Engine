@@ -4,7 +4,7 @@
 [![CI](https://github.com/quantumdynamics927-dotcom/Geometric-Resonance-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/quantumdynamics927-dotcom/Geometric-Resonance-Engine/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**GRE** — a Python library and research platform for fractal-graph quantum information architecture, built around the Sierpinski triangle as a canonical information geometry. It models quantum walks on fractal graphs, extracts resonance descriptors and attractor signatures from the walk operator spectrum, and maintains a curated corpus of prior experimental data.
+**GRE**: a Python library and research platform for fractal-graph quantum information architecture, built around the Sierpinski triangle as a canonical information geometry. It models quantum walks on fractal graphs, extracts resonance descriptors and attractor signatures from the walk operator spectrum, and maintains a curated corpus of prior experimental data.
 
 ## Installation
 
@@ -84,20 +84,20 @@ Each gate implements `to_matrix() = diag(1, e^{iΔ})` and is registered as a Qis
 The 48-combination sweep (3 angles × 4 routes × 2 levels × 2 walk models) produces the following key findings:
 
 ### What the coin angle does NOT change
-- **Spectral gap** (λ₂ of Laplacian): identical at 0.09801 — purely a graph-topological property
-- **Participation ratio**: identical at 26.64 — dominated by graph structure
-- **Transfer fidelity**: identical per geometry — the underlying graph determines transport properties
+- **Spectral gap** (λ₂ of Laplacian): identical at 0.09801, purely a graph-topological property
+- **Participation ratio**: identical at 26.64, dominated by graph structure
+- **Transfer fidelity**: identical per geometry; the underlying graph determines transport properties
 
 ### What the coin angle DOES change
 - **Eigenphase spacing ratio s₂/s₃** of the unitary walk operator U = S·(C⊗I):
 
 | Angle  | s₂/s₃ (coined walk) | Interpretation |
 |--------|---------------------|----------------|
-| bronze | **0.488** | Near-Poisson spacing — phase correlations suppressed |
+| bronze | **0.488** | Near-Poisson spacing; phase correlations suppressed |
 | golden | **≈ 10¹⁰** | Near-degenerate eigenphase pair |
 | silver | **≈ 10¹⁰** | Near-degenerate eigenphase pair |
 
-Bronze separates clearly (s₂/s₃ < 1). Golden and silver produce almost identical enormous ratios — their eigenphase degeneracy is a topological artifact of the fractal geometry rather than a coin-specific effect.
+Bronze separates clearly (s₂/s₃ < 1). Golden and silver produce almost identical enormous ratios; their eigenphase degeneracy is a topological artifact of the fractal geometry rather than a coin-specific effect.
 
 ### Per-geometry transfer fidelity
 | Geometry | Model | Transfer fidelity |
@@ -117,12 +117,12 @@ Output saved to `tests/test_compiler_fixtures_data/metallic_triad_sweep.json` an
 
 ## Research Corpus
 
-The research corpus lives in a **local, gitignored `imports/` directory**; it is not shipped in the GitHub repository or the PyPI package. In a working checkout with the corpus populated, it currently contains **789 JSON files across six project collections** (`calibration`, `ibm_quantum`, `merkaba`, `qsg`, `sierpinski`, `tmt`):
+The research corpus lives in a **local, gitignored `imports/` directory**; it is not shipped in the GitHub repository or the PyPI package. In a working checkout with the corpus populated, it currently contains **789 JSON files across six project collections**:
 
 - **IBM Quantum hardware runs** on ibm_herron (kingston, fez), ibm_eagle, ibm_falcon, and simulators
 - **Sierpinski experiments** at recursion levels 3–6 across 5 routes (IFS, Pascal, Rule 90, Hanoi, chaos game)
 - **Calibration snapshots** with physical T1/T2 data for ibmq_perth and ibmq_guadalupe
-- **Phi-encoding circuits** (merkaba, tmt projects)
+- **Phi-encoding circuits** from two additional project collections
 
 Query the corpus when a local `imports/` tree is present:
 
@@ -153,8 +153,8 @@ Current: 153 tests passing.
 
 ## Key Design Decisions
 
-- **Continuous-time CTQW via normalized Laplacian exponential** — always unitary, no staggering collapse
-- **Dyadic rational vertex deduplication** — scale = 2^level prevents hash collisions
-- **Metallic angles as registered Qiskit gates** — single-step primitives in `FractalGateLibrary`, decomposed to RZ at transpile time
-- **Eigenphase spacing ratio s₂/s₃** — the coin-sensitive discriminator; distinguishes bronze from golden/silver despite their similar near-degenerate spectra
-- **Evidence taxonomy** — historical_real vs synthetic_seed vs derived_summary, with validation tiers raw → normalized → benchmarked → measured
+- **Continuous-time CTQW via normalized Laplacian exponential**: always unitary, no staggering collapse
+- **Dyadic rational vertex deduplication**: scale = 2^level prevents hash collisions
+- **Metallic angles as registered Qiskit gates**: single-step primitives in `FractalGateLibrary`, decomposed to RZ at transpile time
+- **Eigenphase spacing ratio s₂/s₃**: the coin-sensitive discriminator; distinguishes bronze from golden/silver despite their similar near-degenerate spectra
+- **Evidence taxonomy**: historical_real vs synthetic_seed vs derived_summary, with validation tiers raw → normalized → benchmarked → measured

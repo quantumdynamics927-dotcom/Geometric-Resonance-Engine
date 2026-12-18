@@ -40,8 +40,8 @@ HARDWARE_RUNS = {
     "sierpinski-level5-pascal":      ("historical_real", "benchmarked", "simulator"),
     "sierpinski-level6-ifs":          ("historical_real", "benchmarked", "simulator"),
     # Simulator / synthetic circuits
-    "merkaba-phi-encoding-17q":  ("synthetic_seed", "normalized", "simulator"),
-    "merkaba-phi-encoding-27q":  ("synthetic_seed", "normalized", "simulator"),
+    "phi-encoding-17q":  ("synthetic_seed", "normalized", "simulator"),
+    "phi-encoding-27q":  ("synthetic_seed", "normalized", "simulator"),
     "phi-encoding-circuit-5q":    ("synthetic_seed", "normalized", "simulator"),
 }
 
@@ -95,6 +95,9 @@ def find_artifact_json(imports_dir: Path, artifact_id: str) -> Path | None:
         candidate = project_dir / f"{artifact_id}.json"
         if candidate.exists():
             return candidate
+        for legacy_candidate in project_dir.glob(f"*{artifact_id}.json"):
+            if legacy_candidate.exists():
+                return legacy_candidate
     return None
 
 
@@ -171,10 +174,11 @@ def main():
     cal_updated = 0
     for snapshot_id, completeness in CALIBRATION_SNAPSHOTS.items():
         found = False
-        for candidate in [
+        candidates = {
             imports_dir / "calibration" / f"{snapshot_id}.json",
-            imports_dir / "tmt" / f"{snapshot_id}.json",
-        ]:
+            *imports_dir.glob(f"*/{snapshot_id}.json"),
+        }
+        for candidate in candidates:
             if candidate.exists():
                 update_calibration(candidate, completeness)
                 cal_updated += 1
@@ -182,9 +186,10 @@ def main():
         if not found:
             print(f"  MISSING CAL: {snapshot_id}")
 
-    # Also handle phi-scaling-empirical-001 which lives in tmt/ but is a calibration snapshot
-    phi_scaling = imports_dir / "tmt" / "phi-scaling-empirical-001.json"
-    if phi_scaling.exists():
+    # Also handle phi-scaling-empirical-001, which is a calibration snapshot in a
+    # separate project directory.
+    phi_scaling = next(iter(imports_dir.glob("*/phi-scaling-empirical-001.json")), None)
+    if phi_scaling is not None:
         with open(phi_scaling, encoding="utf-8") as f:
             data = json.load(f)
         changed = False
