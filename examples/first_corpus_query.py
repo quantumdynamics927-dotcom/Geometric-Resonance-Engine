@@ -111,12 +111,12 @@ def main():
     print("\n[5] Compare generated Sierpinski (level 3) to historical evidence:")
 
     # Simulate a generated result: 33-node graph at level 5 (depth=5), fidelity 0.89
-    # This should match qsg-run-042 (33 nodes, depth=5, ibmq_qasm_simulator, fidelity=0.918)
+    # This should match qsg-run-042 (33 nodes, depth=5, aer_simulator, fidelity=0.918)
     comparison = compare_to_generated(
         corpus=corpus,
         graph_nodes=33,
         depth=5,
-        backend="ibmq_qasm_simulator",
+        backend="aer_simulator",
         fidelity=0.891,
         phi_deviation=0.0015,
         sierpinski_score=0.904,

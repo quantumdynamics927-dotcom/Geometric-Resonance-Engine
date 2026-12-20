@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Import newly discovered IBM Quantum jobs into the GRE corpus.
+"""Import newly discovered hardware jobs into the GRE corpus.
 
 Five source directories are supported, importable in recommended sequence:
 
-  1. Jobs/         (./data/Jobs/)         — 235 sampler jobs, ibm_fez/torino/marrakesh
-  2. docasne/      (./data/docasne/)      — 8 sampler jobs, ibm_fez/marrakesh
+  1. Jobs/         (./data/Jobs/)         — 235 sampler jobs, hardware_b/hardware_d/hardware_c
+  2. docasne/      (./data/docasne/)      — 8 sampler jobs, hardware_b/hardware_c
   3. consolidated/  (./data/consolidated/) — 149 properly-serialized jobs
   4. broken_consolidated/                            — 43 consolidated jobs with bound-method backend
   5. legacy/       (./legacy/*/)           — original legacy import paths
@@ -17,11 +17,11 @@ For each job:
   5. Write to imports/<project>/<artifact_id>.json with full provenance
 
 Run:
-    python scripts/import_new_ibm_jobs.py --dry-run
-    python scripts/import_new_ibm_jobs.py --source jobs
-    python scripts/import_new_ibm_jobs.py --source docasne
-    python scripts/import_new_ibm_jobs.py --source consolidated
-    python scripts/import_new_ibm_jobs.py --source broken_consolidated
+    python scripts/import_hardware_jobs.py --dry-run
+    python scripts/import_hardware_jobs.py --source jobs
+    python scripts/import_hardware_jobs.py --source docasne
+    python scripts/import_hardware_jobs.py --source consolidated
+    python scripts/import_hardware_jobs.py --source broken_consolidated
 """
 
 import argparse
@@ -88,7 +88,7 @@ SOURCES = {
 
 @dataclass
 class JobInfo:
-    """Parsed IBM Quantum job info."""
+    """Parsed hardware job info."""
     job_id: str
     backend: str
     created: str  # ISO-8601
@@ -237,15 +237,15 @@ def inspect_openqasm_circuit(qasm_str: str) -> dict:
 # ---------------------------------------------------------------------------
 
 BACKEND_GENERATION_MAP = {
-    "ibm_kingston": "ibm_herron",
-    "ibm_fez": "ibm_herron",
-    "ibm_marrakesh": "ibm_herron",
-    "ibm_torino": "ibm_herron",
-    "ibmq_perth": "ibm_falcon",
-    "ibmq_lima": "ibm_falcon",
-    "ibmq_manila": "ibm_falcon",
-    "ibmq_guadalupe": "ibm_eagle",
-    "ibmq_qasm_simulator": "simulator",
+    "hardware_a": "hardware_100",
+    "hardware_b": "hardware_100",
+    "hardware_c": "hardware_100",
+    "hardware_d": "hardware_100",
+    "hardware_27a": "hardware_27",
+    "hardware_27b": "hardware_27",
+    "hardware_27c": "hardware_27",
+    "hardware_65": "hardware_65",
+    "qasm_simulator": "simulator",
     "aer_simulator": "simulator",
 }
 
@@ -256,11 +256,11 @@ def infer_backend_generation(backend: str) -> str:
 
 def infer_calibration_snapshot_id(backend: str, date_str: str | None) -> str:
     date = date_str[:10] if date_str else ""
-    if backend == "ibm_kingston":
-        return "cal-ibm-kingston-20260423"
-    elif backend == "ibm_fez":
-        return "cal-ibm-fez-20260305"
-    elif backend == "ibm_marrakesh":
+    if backend == "hardware_a":
+        return "cal-hardware-a-20260423"
+    elif backend == "hardware_b":
+        return "cal-hardware-b-20260305"
+    elif backend == "hardware_c":
         return ""  # no snapshot yet
     return ""
 
@@ -268,7 +268,7 @@ def infer_calibration_snapshot_id(backend: str, date_str: str | None) -> str:
 def extract_backend_from_bound_method(info: dict) -> str:
     """Recover backend name from a bound-method RuntimeJobV2.backend field.
 
-    When a RuntimeJobV2 object is JSON-serialized without __qiskit_ibm__.dynamic_encode,
+    When a RuntimeJobV2 object is JSON-serialized without the vendor dynamic encoder,
     the backend field becomes a bound method repr string like:
       "<bound method RuntimeJobV2.backend of <RuntimeJobV2('d4mfl02v0j9c73e69300', 'sampler')>>"
 
@@ -285,16 +285,16 @@ def extract_backend_from_bound_method(info: dict) -> str:
     # Try to read the result file if it exists — it may have the backend
     # (result files were serialized more carefully)
     # For now, use the job_id prefix as a heuristic:
-    # ibm_fez jobs start with 'd4mfq' or 'd4mf'
-    # ibm_torino jobs start with 'd4tnt' etc.
+    # hardware_b jobs start with 'd4mfq' or 'd4mf'
+    # hardware_d jobs start with 'd4tnt' etc.
     if job_id.startswith('d4mfq') or job_id.startswith('d4tnt') or job_id.startswith('d4pe'):
-        return "ibm_fez"
+        return "hardware_b"
     elif job_id.startswith('d4tnt') or job_id.startswith('d4ti5'):
-        return "ibm_torino"
+        return "hardware_d"
     elif job_id.startswith('d631'):
-        return "ibm_marrakesh"
+        return "hardware_c"
     elif job_id.startswith('d7l'):
-        return "ibm_kingston"
+        return "hardware_a"
 
     return "unknown"
 
@@ -303,8 +303,8 @@ def extract_backend_from_bound_method(info: dict) -> str:
 # Job parsing — two format dispatchers
 # ---------------------------------------------------------------------------
 
-def parse_ibm_runtime_v2(info: dict, result_data: dict | None, source_path: Path) -> JobInfo | None:
-    """Parse IBM Runtime v2 format (Jobs/, docasne/, most consolidated/).
+def parse_runtime_v2(info: dict, result_data: dict | None, source_path: Path) -> JobInfo | None:
+    """Parse Runtime v2 format (Jobs/, docasne/, most consolidated/).
 
     info keys: id, backend, params{pubs, support_qiskit}, program{id}, created, status
     result_data: deserialized JSON of the -result.json file
@@ -338,7 +338,7 @@ def parse_ibm_runtime_v2(info: dict, result_data: dict | None, source_path: Path
         circuit_or_qasm, _, shots_val = pub[0], pub[1], pub[2]
         shots = int(shots_val) if isinstance(shots_val, (int, float)) else 0
 
-        # IBM Runtime v2: QuantumCircuit QPY b64
+        # Runtime v2: QuantumCircuit QPY b64
         if isinstance(circuit_or_qasm, dict):
             circuit_type = circuit_or_qasm.get("__type__", "")
             if circuit_type == "QuantumCircuit":
@@ -394,9 +394,9 @@ def parse_ibm_runtime_v2(info: dict, result_data: dict | None, source_path: Path
     if is_sierpinski:
         experiment_id = f"sierpinski-{backend}-{job_id[:8]}"
     elif is_phi_encoded:
-        experiment_id = f"ibm-{backend}-phi-{job_id}"
+        experiment_id = f"hw-{backend}-phi-{job_id}"
     else:
-        experiment_id = f"ibm-{backend}-{job_id}"
+        experiment_id = f"hw-{backend}-{job_id}"
 
     # Parse result data
     fidelity = None
@@ -505,9 +505,9 @@ def parse_legacy_format(info: dict, result_data: dict | None, source_path: Path)
     if is_sierpinski:
         experiment_id = f"sierpinski-{backend}-{job_id[:8]}"
     elif is_phi_encoded:
-        experiment_id = f"ibm-{backend}-phi-{job_id}"
+        experiment_id = f"hw-{backend}-phi-{job_id}"
     else:
-        experiment_id = f"ibm-{backend}-{job_id}"
+        experiment_id = f"hw-{backend}-{job_id}"
 
     fidelity = None
     measurement_counts = None
@@ -588,7 +588,7 @@ def _infer_depth(info_path: Path, qprog: dict) -> int:
 # ---------------------------------------------------------------------------
 
 def _extract_result_data(result: dict) -> tuple[int, str] | None:
-    """Extract (n_qubits, base64_packed_counts) from any IBM result format.
+    """Extract (n_qubits, base64_packed_counts) from any hardware result format.
 
     Handles:
     1. Legacy: {"data": [{results: {c: {shape, data}}}]}
@@ -601,7 +601,7 @@ def _extract_result_data(result: dict) -> tuple[int, str] | None:
     if not isinstance(result, dict):
         return None
 
-    # Format 2: IBM Runtime v2 PrimitiveResult
+    # Format 2: Runtime v2 PrimitiveResult
     if result.get("__type__") == "PrimitiveResult":
         try:
             pub_results = result["__value__"]["pub_results"]
@@ -790,14 +790,14 @@ def _build_provenance(info: JobInfo) -> ProvenanceSidecar:
             TransformStep(
                 step_id=0,
                 transform_type="import",
-                description=f"Imported from IBM Quantum job {info.job_id} on {info.backend}",
+                description=f"Imported from hardware job {info.job_id} on {info.backend}",
                 parameters={
                     "backend": info.backend,
                     "shots": info.shots,
                     "qubit_count": info.qubit_count,
                     "program_id": info.program_id,
                 },
-                tool="scripts.import_new_ibm_jobs",
+                tool="scripts.import_hardware_jobs",
             )
         ],
         sensitivity="internal",
@@ -858,7 +858,7 @@ def _recursion_level_from_qubits(n_qubits: int) -> int:
 # ---------------------------------------------------------------------------
 
 def find_job_pairs(base_dir: Path, pattern: str = "*-info.json"):
-    """Find all completed IBM job pairs in a directory."""
+    """Find all completed hardware job pairs in a directory."""
     if not base_dir.exists():
         return []
     pairs = []
@@ -871,7 +871,7 @@ def find_job_pairs(base_dir: Path, pattern: str = "*-info.json"):
 
 
 def detect_format(info: dict) -> str:
-    """Detect whether info uses IBM Runtime v2 or legacy QPY format."""
+    """Detect whether info uses Runtime v2 or legacy QPY format."""
     params = info.get("params") or {}
     if isinstance(params, dict):
         if "pubs" in params:
@@ -882,7 +882,7 @@ def detect_format(info: dict) -> str:
 
 
 def parse_job_info(info_path: Path, result_path: Path | None) -> JobInfo | None:
-    """Parse a single IBM job pair into a JobInfo record."""
+    """Parse a single hardware job pair into a JobInfo record."""
     with open(info_path, encoding="utf-8") as f:
         info = json.load(f)
 
@@ -896,7 +896,7 @@ def parse_job_info(info_path: Path, result_path: Path | None) -> JobInfo | None:
 
     fmt = detect_format(info)
     if fmt == "runtime_v2":
-        return parse_ibm_runtime_v2(info, result_data, info_path)
+        return parse_runtime_v2(info, result_data, info_path)
     else:
         return parse_legacy_format(info, result_data, info_path)
 
@@ -995,14 +995,14 @@ def _write_provenance(job: JobInfo, out_file: Path) -> None:
         source_date=job.created[:10] if job.created else "",
         backend=job.backend,
         import_date=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        import_method="import_new_ibm_jobs",
+        import_method="import_hardware_jobs",
         sensitivity="internal",
         import_type="historical_real",
         transform_chain=[
             TransformStep(
                 step_id=0,
                 transform_type="import",
-                description=f"Imported from IBM Quantum job {job.job_id} on {job.backend}",
+                description=f"Imported from hardware job {job.job_id} on {job.backend}",
                 parameters={
                     "job_id": job.job_id,
                     "shots": job.shots,
@@ -1010,7 +1010,7 @@ def _write_provenance(job: JobInfo, out_file: Path) -> None:
                     "backend": job.backend,
                     "program_id": job.program_id,
                 },
-                tool="scripts.import_new_ibm_jobs",
+                tool="scripts.import_hardware_jobs",
             )
         ],
         claims_supported=[],
@@ -1037,7 +1037,7 @@ def _enum_to_value(obj: Any) -> Any:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Import IBM Quantum jobs into GRE corpus. "
+        description="Import hardware jobs into GRE corpus. "
                    "Recommended sequence: jobs -> docasne -> consolidated -> broken_consolidated"
     )
     parser.add_argument(
@@ -1061,7 +1061,7 @@ def main():
 
     sources = args.sources if args.sources else list(SOURCES.keys())
 
-    print("IBM Quantum Job Importer")
+    print("Hardware Job Importer")
     print("=" * 60)
     print(f"Sources: {', '.join(sources)}")
     print(f"Dry run: {args.dry_run}")

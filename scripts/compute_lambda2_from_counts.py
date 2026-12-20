@@ -88,7 +88,7 @@ def compute_lambda2(level: int, route: str) -> float | None:
 def decode_bit_array(meas_b64: str, num_bits: int, n_shots: int) -> dict[int, int]:
     """Decode a numpy-byte-packed BitArray into {bitstring_int: count}.
 
-    IBM Runtime v2 BitArray encoding:
+    Runtime v2 BitArray encoding:
       - decompressed data is a numpy array of shape (n_shots, ceil(num_bits/8)) dtype uint8
       - each row contains 8 packed bits per byte (MSB first)
     """
@@ -261,7 +261,7 @@ def _iter_project_dirs():
     for proj_dir in sorted(IMPORTS_DIR.iterdir()):
         if not proj_dir.is_dir() or proj_dir.name.startswith("_"):
             continue
-        if proj_dir.name in {"calibration", "ibm_quantum"}:
+        if proj_dir.name in {"calibration", "hardware"}:
             continue
         yield proj_dir
 

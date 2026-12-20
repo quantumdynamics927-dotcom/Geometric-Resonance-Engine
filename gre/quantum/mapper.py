@@ -4,8 +4,8 @@ Maps a GraphModel (derived from fractal geometry) to an executable Qiskit
 QuantumCircuit. Handles both qubit (binary) and qutrit (ternary) encodings.
 
 The mapper is backend-agnostic: it produces a Qiskit circuit that can then
-be executed on any Qiskit-compatible backend (IBM Quantum, Aer simulator,
-QuEra, etc.).
+be executed on any Qiskit-compatible backend (Aer simulator, local
+statevector simulator, or other Qiskit providers).
 """
 
 from dataclasses import dataclass

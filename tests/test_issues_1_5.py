@@ -169,7 +169,7 @@ class TestIssue4ValidationBackends:
         assert v.Result is not None
         assert v.Statevector is not None
 
-    @pytest.mark.parametrize("backend_name", ["IBM_QASM_SIMULATOR", "LOCAL_STATEVECTOR"])
+    @pytest.mark.parametrize("backend_name", ["QASM_SIMULATOR", "LOCAL_STATEVECTOR"])
     def test_get_backend_returns_runnable_backend(self, backend_name):
         from gre.quantum.validation import HardwareValidationRunner, ExecutionBackend
 

@@ -7,7 +7,7 @@ historical hardware runs.
 This module bridges the gap between:
 1. Classical simulation (established baselines)
 2. Noisy simulation (Aer with noise model)
-3. Real hardware execution (IBM Quantum, QuEra)
+3. Real hardware execution via a Qiskit-compatible provider
 """
 
 from dataclasses import dataclass, field
@@ -32,8 +32,8 @@ from ..simulation.quantum_walk import WalkResult
 
 class ExecutionBackend(Enum):
     """Known execution backends."""
-    IBM_QASM_SIMULATOR = "ibmq_qasm_simulator"
-    IBM_HARDWARE = "ibm_hardware"
+    QASM_SIMULATOR = "qasm_simulator"
+    HARDWARE = "hardware"
     AER_SIMULATOR = "aer_simulator"
     AER_NOISY = "aer_noisy"
     QURA = "quera"
@@ -55,7 +55,7 @@ class ValidationConfig:
         timeout: Timeout in seconds for execution.
     """
 
-    backend: ExecutionBackend = ExecutionBackend.IBM_QASM_SIMULATOR
+    backend: ExecutionBackend = ExecutionBackend.LOCAL_STATEVECTOR
     shots: int = 2048
     seed: int = 42
     transpile_optimization: int = 1
@@ -109,7 +109,7 @@ class HardwareValidationRunner:
     """Run quantum circuits on hardware or simulators and validate results.
 
     This runner provides a consistent interface for:
-    1. Executing circuits on IBM Quantum, QuEra, or local simulators
+    1. Executing circuits on local simulators or a Qiskit-compatible backend
     2. Comparing results against classical baselines
     3. Computing fidelity and divergence metrics
     4. Collecting results for analysis
@@ -239,9 +239,9 @@ class HardwareValidationRunner:
 
     def _get_backend(self, backend_type: ExecutionBackend):
         """Get a Qiskit backend for the given type."""
-        if backend_type == ExecutionBackend.IBM_QASM_SIMULATOR:
-            # No IBM credentials configured: use the local BasicProvider
-            # simulator ("statevector_simulator" is not provided by it).
+        if backend_type == ExecutionBackend.QASM_SIMULATOR:
+            # Use the local BasicProvider simulator.
+            # "statevector_simulator" is not provided by it.
             from qiskit.providers.basic_provider import BasicProvider
             provider = BasicProvider()
             return provider.get_backend("basic_simulator")

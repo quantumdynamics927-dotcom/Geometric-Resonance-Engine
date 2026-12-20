@@ -139,18 +139,13 @@ CALIBRATION_ALIASES: Dict[str, str] = {
 # -----------------------------------------------------------------------------
 
 KNOWN_BACKENDS: Dict[str, str] = {
-    "ibmq_qasm_simulator": "ibmq_qasm_simulator",
-    "ibmq_perth": "ibmq_perth",
-    "ibmq_guadalupe": "ibmq_guadalupe",
-    "ibmq_manila": "ibmq_manila",
-    "ibmq_lima": "ibmq_lima",
-    "ibm_qasm_simulator": "ibmq_qasm_simulator",
+    "qasm_simulator": "qasm_simulator",
     "aer_simulator": "aer_simulator",
     "local_aer": "aer_simulator",
-    "ibm_perth": "ibmq_perth",
-    "ibm_guadalupe": "ibmq_guadalupe",
-    "ibm_manila": "ibmq_manila",
-    "ibm_lima": "ibmq_lima",
+    "basic_simulator": "local_statevector",
+    "local_statevector": "local_statevector",
+    "hardware": "hardware",
+    "quera_ae": "quera_ae",
 }
 
 

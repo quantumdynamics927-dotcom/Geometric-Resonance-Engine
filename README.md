@@ -20,7 +20,7 @@ cd Geometric-Resonance-Engine
 pip install -e ".[dev]"
 ```
 
-Requirements: Python 3.10+, Qiskit 1.0+, qiskit-ibm-provider 0.7+, NumPy 1.26+, SciPy 1.11+, Pydantic 2.5+, Matplotlib 3.8+, Plotly 5.18+, and tqdm 4.66+. See `pyproject.toml` for the authoritative dependency list.
+Requirements: Python 3.10+, Qiskit 1.0+, NumPy 1.26+, SciPy 1.11+, Pydantic 2.5+, Matplotlib 3.8+, Plotly 5.18+, and tqdm 4.66+. See `pyproject.toml` for the authoritative dependency list.
 
 ## Quickstart
 
@@ -119,9 +119,9 @@ Output saved to `tests/test_compiler_fixtures_data/metallic_triad_sweep.json` an
 
 The research corpus lives in a **local, gitignored `imports/` directory**; it is not shipped in the GitHub repository or the PyPI package. In a working checkout with the corpus populated, it currently contains **789 JSON files across six project collections**:
 
-- **IBM Quantum hardware runs** on ibm_herron (kingston, fez), ibm_eagle, ibm_falcon, and simulators
-- **Sierpinski experiments** at recursion levels 3–6 across 5 routes (IFS, Pascal, Rule 90, Hanoi, chaos game)
-- **Calibration snapshots** with physical T1/T2 data for ibmq_perth and ibmq_guadalupe
+- **Hardware and simulator runs** on local Qiskit backends such as `aer_simulator`
+- **Sierpinski experiments** at recursion levels 3-6 across 5 routes (IFS, Pascal, Rule 90, Hanoi, chaos game)
+- **Calibration snapshots** with physical T1/T2 data for recorded hardware backends
 - **Phi-encoding circuits** from two additional project collections
 
 Query the corpus when a local `imports/` tree is present:
@@ -131,14 +131,14 @@ from gre.research import load_corpus, query_runs
 
 corpus, catalog, stats = load_corpus()  # or load_corpus(imports_dir=...)
 
-# Find all ibm_kingston runs
-runs = query_runs(backend="ibm_kingston")
+# Find all aer_simulator runs
+runs = query_runs(backend="aer_simulator")
 for r in runs:
     print(f"{r.metadata.experiment_id}: fidelity={r.fidelity}")
 
 # Compare new result against historical runs
 from gre.research import compare_to_generated
-comparison = compare_to_generated(graph_nodes=33, depth=3, backend="ibmq_qasm_simulator")
+comparison = compare_to_generated(graph_nodes=33, depth=3, backend="aer_simulator")
 ```
 
 See `docs/corpus_taxonomy.md` for evidence classification (historical_real / synthetic_seed / derived_summary) and validation tier definitions.
@@ -149,7 +149,7 @@ See `docs/corpus_taxonomy.md` for evidence classification (historical_real / syn
 pytest tests/ -v
 ```
 
-Current: 153 tests passing.
+Current: 173 tests passing.
 
 ## Key Design Decisions
 

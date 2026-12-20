@@ -345,7 +345,7 @@ def import_sierpinski_summary_from_markdown(
     ---
     experiment_id: qsg-sierpinski-001
     date: 2024-03-15
-    backend: ibmq_qasm_simulator
+    backend: aer_simulator
     recursion_level: 5
     route: ifs
     ---

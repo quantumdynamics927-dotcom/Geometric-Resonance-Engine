@@ -10,15 +10,15 @@ Usage:
     corpus.load_directory("imports/sierpinski")
 
     # Query methods
-    runs = corpus.find_runs(backend="ibmq_qasm_simulator", depth=5)
+    runs = corpus.find_runs(backend="aer_simulator", depth=5)
     experiments = corpus.find_sierpinski_experiments(recursion_level=5)
-    calibrations = corpus.find_calibrations(backend="ibm_perth")
+    calibrations = corpus.find_calibrations(backend="aer_simulator")
 
     # Comparison
     match = corpus.compare_generated_to_history(
         graph_nodes=27,
         depth=5,
-        backend="ibmq_qasm_simulator"
+        backend="aer_simulator"
     )
 """
 

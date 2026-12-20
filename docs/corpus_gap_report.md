@@ -7,7 +7,7 @@
 
 ## Executive Summary
 
-The corpus establishes a credible evidence base for the core claims (fixed point at 1/phi, depth invariance, multi-route convergence). The 14 artifacts represent a real QSG/Sierpinski dataset spanning 5 months and 5 IBM backends. However, coverage is heavily skewed toward QASM simulator and IFS route at mid-depths. Strategic gaps must be addressed before the corpus can validate Phase 3 hardware decisions.
+The corpus establishes a credible evidence base for the core claims (fixed point at 1/phi, depth invariance, multi-route convergence). The 14 artifacts represent a real QSG/Sierpinski dataset spanning 5 months and 5 hardware backends. However, coverage is heavily skewed toward QASM simulator and IFS route at mid-depths. Strategic gaps must be addressed before the corpus can validate Phase 3 hardware decisions.
 
 ---
 
@@ -17,15 +17,15 @@ The corpus establishes a credible evidence base for the core claims (fixed point
 
 | Backend | Count | Type |
 |---------|-------|------|
-| ibmq_qasm_simulator | 8 | simulator |
-| ibmq_perth | 1 | real hardware |
-| ibmq_guadalupe | 1 | real hardware |
-| ibmq_lima | 1 | real hardware |
-| ibmq_manila | 1 | real hardware |
-| ibm_perth | 1 | real hardware (inconsistent naming) |
-| ibm_guadalupe | 1 | real hardware (inconsistent naming) |
+| aer_simulator | 8 | simulator |
+| hardware_27a | 1 | real hardware |
+| hardware_65 | 1 | real hardware |
+| hardware_27b | 1 | real hardware |
+| hardware_27c | 1 | real hardware |
+| hardware-27a | 1 | real hardware (inconsistent naming) |
+| hardware-65 | 1 | real hardware (inconsistent naming) |
 
-**Gap**: Real hardware is now 6 IBM Quantum runs on ibm_kingston and ibm_fez (Heron-generation 2026). QASM simulator dominates. No QuEra, IonQ, or other non-IBM backends. First real Sierpinski hardware run on ibm_kingston added.
+**Gap**: Real hardware is now 6 runs on hardware_a and hardware_b (100+ qubit generation, 2026). QASM simulator dominates. No QuEra, IonQ, or other additional backends. First real Sierpinski hardware run on hardware_a added.
 
 **Priority**: Add 2-3 more real hardware runs. Cross-backend fidelity comparison is the most valuable evidence for hardware selection.
 
@@ -113,7 +113,7 @@ The corpus establishes a credible evidence base for the core claims (fixed point
 **Latest**: 2024-05-20 (sierpinski-level6-ifs)
 **Span**: 5 months
 
-**Gap**: No earlier calibration data. 2024-01 to 2024-05 only. IBM hardware degrades over time -- calibration snapshots from early 2024 may not reflect current hardware state.
+**Gap**: No earlier calibration data. 2024-01 to 2024-05 only. Hardware degrades over time -- calibration snapshots from early 2024 may not reflect current hardware state.
 
 **Priority**: Medium -- check whether calibration snapshots exist for earlier dates.
 
@@ -123,11 +123,11 @@ The corpus establishes a credible evidence base for the core claims (fixed point
 
 ### 1. Real Hardware Fidelity Floor
 
-**Issue**: Best real hardware fidelity = 0.847 (qsg-run-044, ibmq_perth). Best QASM = 0.934 (sierpinski-level3-ifs). The 0.087 gap is significant.
+**Issue**: Best real hardware fidelity = 0.847 (qsg-run-044, hardware_27a). Best QASM = 0.934 (sierpinski-level3-ifs). The 0.087 gap is significant.
 
 **What this means**: Phase 3 hardware validation should target backends that can achieve >= 0.85 fidelity on Sierpinski graphs before expecting meaningful fixed-point measurements.
 
-**Action**: Identify which current IBM backends (or other hardware) can close this gap.
+**Action**: Identify which current hardware backends can close this gap.
 
 ---
 
@@ -143,20 +143,20 @@ The corpus establishes a credible evidence base for the core claims (fixed point
 
 ### 3. Calibration Coverage
 
-**Issue**: 4 calibration snapshots now exist (Perth, Guadalupe, ibm_fez, ibm_kingston). However, only Perth and Guadalupe have actual T1/T2/readout data. ibm_fez and ibm_kingston only have metadata context (no physical calibration data).
+**Issue**: 4 calibration snapshots now exist (hardware_27a, hardware_65, hardware_b, hardware_a). However, only hardware_27a and hardware_65 have actual T1/T2/readout data. hardware_b and hardware_a only have metadata context (no physical calibration data).
 
-**What this means**: Real hardware runs on ibm_kingston and ibm_fez cannot be fully reproduced without physical calibration data. The corpus now covers 6/7 backends with at least calibration context.
+**What this means**: Real hardware runs on hardware_a and hardware_b cannot be fully reproduced without physical calibration data. The corpus now covers 6/7 backends with at least calibration context.
 
-**Action**: Obtain physical calibration data (T1, T2, readout fidelity, gate errors) for ibm_fez and ibm_kingston if available from IBM Quantum API.
+**Action**: Obtain physical calibration data (T1, T2, readout fidelity, gate errors) for hardware_b and hardware_a if available from the hardware API.
 
 ---
 
 ### 4. Backend Name Normalization
 
-**Status**: RESOLVED. All backend names now canonicalized. Historical qsg records use ibmq_ prefix. New ibm_kingston and ibm_fez records use ibm_ prefix consistently (Heron-era naming convention).
+**Status**: RESOLVED. All backend names now canonicalized. Historical qsg records use canonical simulator and hardware identifiers. New hardware_a and hardware_b records use the same convention.
 
-Note: ibmq_ prefix = legacy IBM backends (Perth, Guadalupe, Lima, Manila, etc.)
-      ibm_ prefix = new IBM backends (Fez, Kingston, etc.)
+Note: simulator backends use names such as aer_simulator.
+      hardware backends use names such as hardware_a and hardware_b.
 
 ---
 
@@ -165,9 +165,9 @@ Note: ibmq_ prefix = legacy IBM backends (Perth, Guadalupe, Lima, Manila, etc.)
 ### P0 -- Critical (Before Phase 3 hardware validation)
 
 1. ~~Resolve backend name normalization~~ **RESOLVED**
-2. ~~Add calibration for Lima and Manila~~ **PARTIALLY RESOLVED** — calibration context added for ibm_kingston and ibm_fez; Lima/Manila still need physical data
-3. **Add 1 measured-tier real hardware run** -- fidelity >= 0.9 on any backend closes the confidence tier gap. Current best on real hardware: 0.863 (ibm_kingston teleport-002).
-4. **Obtain physical calibration data for ibm_kingston and ibm_fez** -- query IBM Quantum API for T1/T2/readout at time of 2026-03-05 and 2026-04-23 jobs.
+2. ~~Add calibration for hardware_27b and hardware_27c~~ **PARTIALLY RESOLVED** — calibration context added for hardware_a and hardware_b; hardware_27b and hardware_27c still need physical data
+3. **Add 1 measured-tier real hardware run** -- fidelity >= 0.9 on any backend closes the confidence tier gap. Current best on real hardware: 0.863 (hardware_a teleport-002).
+4. **Obtain physical calibration data for hardware_a and hardware_b** -- query the hardware API for T1/T2/readout at time of 2026-03-05 and 2026-04-23 jobs.
 
 ### P1 -- High (Before claims publication)
 
@@ -194,15 +194,15 @@ Note: ibmq_ prefix = legacy IBM backends (Perth, Guadalupe, Lima, Manila, etc.)
 | QASM vs real hardware gap ~0.08 | 6 real hw + 11 sim, consistent | High |
 | Circuit family independence | fractal_walk dominant, gate_based now 6 entries | Medium |
 | Scale-invariant phi encoding | 2 artifacts (phi-scaling, phi-encoding circuit) | Low |
-| Graph state transfer | 6 artifacts (teleport + ER=EPR on ibm_kingston/fez) | Medium |
-| Entropy extraction | 1 artifact (near-entropy on ibm_kingston) | Low |
+| Graph state transfer | 6 artifacts (teleport + ER=EPR on hardware_a/hardware_b) | Medium |
+| Entropy extraction | 1 artifact (near-entropy on hardware_a) | Low |
 
 ---
 
 ## Next Steps
 
 1. ~~Normalize backend names in existing records~~ **RESOLVED**
-2. ~~Add calibration context for new backends~~ **RESOLVED** for ibm_kingston and ibm_fez (metadata only)
-3. **Obtain physical calibration data for ibm_kingston and ibm_fez** via IBM Quantum API (P0)
+2. ~~Add calibration context for new backends~~ **RESOLVED** for hardware_a and hardware_b (metadata only)
+3. **Obtain physical calibration data for hardware_a and hardware_b** via the hardware API (P0)
 4. **Add chaos_game route artifact** (P1)
 5. **Assess whether Phase 3 hardware targets can close the fidelity gap** (P0)

@@ -19,23 +19,23 @@ from pathlib import Path
 HARDWARE_RUNS = {
     # QSG historical runs
     "qsg-run-042":      ("historical_real", "benchmarked",  "simulator"),
-    "qsg-run-043":      ("historical_real", "normalized",   "ibm_eagle"),
-    "qsg-run-044":      ("historical_real", "benchmarked",  "ibm_falcon"),
-    "qsg-run-lima-001": ("historical_real", "benchmarked",  "ibm_falcon"),
-    "qsg-run-manila-001": ("historical_real", "benchmarked", "ibm_falcon"),
-    # IBM Quantum real hardware runs
-    "ibm-quantum-kingston-teleport-001":   ("historical_real", "benchmarked", "ibm_herron"),
-    "ibm-quantum-kingston-teleport-002":   ("historical_real", "benchmarked", "ibm_herron"),
-    "ibm-quantum-kingston-teleport-003":   ("historical_real", "benchmarked", "ibm_herron"),
-    "ibm-quantum-kingston-near-entropy-001": ("historical_real", "benchmarked", "ibm_herron"),
-    "ibm-quantum-fez-er-epr-001":          ("historical_real", "benchmarked", "ibm_herron"),
-    "ibm-quantum-fez-sampler-v2-001":      ("historical_real", "benchmarked", "ibm_herron"),
+    "qsg-run-043":      ("historical_real", "normalized",   "hardware_65"),
+    "qsg-run-044":      ("historical_real", "benchmarked",  "hardware_27"),
+    "qsg-run-lima-001": ("historical_real", "benchmarked",  "hardware_27"),
+    "qsg-run-manila-001": ("historical_real", "benchmarked", "hardware_27"),
+    # Hardware runs
+    "hardware-a-teleport-001":   ("historical_real", "benchmarked", "hardware_100"),
+    "hardware-a-teleport-002":   ("historical_real", "benchmarked", "hardware_100"),
+    "hardware-a-teleport-003":   ("historical_real", "benchmarked", "hardware_100"),
+    "hardware-a-near-entropy-001": ("historical_real", "benchmarked", "hardware_100"),
+    "hardware-b-er-epr-001":          ("historical_real", "benchmarked", "hardware_100"),
+    "hardware-b-sampler-v2-001":      ("historical_real", "benchmarked", "hardware_100"),
     # Sierpinski experiments
     "sierpinski-level3-ifs":        ("historical_real", "benchmarked", "simulator"),
     "sierpinski-level4-pascal":      ("historical_real", "benchmarked", "simulator"),
     "sierpinski-level4-hanoi":       ("historical_real", "benchmarked", "simulator"),
     "sierpinski-level4-rule90":      ("historical_real", "benchmarked", "simulator"),
-    "sierpinski-level4-ibm-kingston-001": ("historical_real", "benchmarked", "ibm_herron"),
+    "sierpinski-level4-hardware-a-001": ("historical_real", "benchmarked", "hardware_100"),
     "sierpinski-level5-ifs":         ("historical_real", "benchmarked", "simulator"),
     "sierpinski-level5-pascal":      ("historical_real", "benchmarked", "simulator"),
     "sierpinski-level6-ifs":          ("historical_real", "benchmarked", "simulator"),
@@ -47,22 +47,22 @@ HARDWARE_RUNS = {
 
 # (snapshot_id, calibration_completeness)
 CALIBRATION_SNAPSHOTS = {
-    "cal-ibm-perth-20240402":     "physical",
-    "cal-ibm-guadalupe-20240418": "physical",
-    "cal-ibm-kingston-20260423":  "metadata",
-    "cal-ibm-fez-20260305":       "metadata",
+    "cal-hardware-27-20240402":     "physical",
+    "cal-hardware-65-20240418": "physical",
+    "cal-hardware-a-20260423":  "metadata",
+    "cal-hardware-b-20260305":       "metadata",
 }
 
 # Backend generation lookup for auto-fill
 BACKEND_GENERATION_BY_PREFIX = {
-    "ibm_herron": "ibm_herron",
-    "ibmq_qasm":  "simulator",
+    "hardware_100": "hardware_100",
+    "qasm_simulator":  "simulator",
     "aer_":       "simulator",
-    "ibmq_falcon":"ibm_falcon",
-    "ibmq_eagle": "ibm_eagle",
-    "ibmq_":      "unknown",
-    "ibm_":       "unknown",
-    "quera_":     "ibm_quera",
+    "hardware_27":"hardware_27",
+    "hardware_65": "hardware_65",
+    "legacy_hw_": "unknown",
+    "hw_":       "unknown",
+    "quera_":     "quera",
 }
 
 # Validation tier auto-fill based on metrics present

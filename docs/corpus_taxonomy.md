@@ -28,7 +28,7 @@ These four axes are orthogonal. A `historical_real` artifact can be `raw` or `be
 **Definition**: Recorded data from an actual execution on quantum hardware or simulator, without人为干预 to the results.
 
 **Includes**:
-- Hardware runs on IBM Quantum backends (real chip or QASM/Aer simulator)
+- Hardware runs on quantum backends (real chip or QASM/Aer simulator)
 - Sierpinski fractal experiments on any backend
 - Calibration snapshots captured from live hardware
 - Raw result files (QPY result arrays, measurement shots)
@@ -42,9 +42,9 @@ These four axes are orthogonal. A `historical_real` artifact can be `raw` or `be
 
 ```
 historical_real examples:
-  - ibm-quantum-kingston-teleport-001 (shots=4096, fidelity=0.847, real hardware)
+  - hardware-a-teleport-001 (shots=4096, fidelity=0.847, real hardware)
   - sierpinski-level6-ifs (shots=2048, depth_invariant_fixed_point=0.616, real hardware)
-  - cal-ibm-guadalupe-20240418 (T1/T2 times measured on real hardware)
+  - cal-hardware-65-20240418 (T1/T2 times measured on real hardware)
 ```
 
 ### `synthetic_seed`
@@ -107,7 +107,7 @@ Validation tier describes how *processed* an artifact's metrics are. Higher tier
 **Requires**:
 - All field names match canonical GRE schema
 - Types are correct (floats are floats, ints are ints, not strings)
-- Backend names use canonical form (`ibmq_perth`, not `ibm_perth`)
+- Backend names use canonical form (`aer_simulator`, not `Aer Simulator`)
 - Missing fields have appropriate null/empty values
 
 **Indicator**: The artifact has been through `normalizers.py` or equivalent. `validation_tier = "normalized"`.
@@ -151,7 +151,7 @@ Calibration completeness applies to **CalibrationSnapshot** records and describe
 **Use case**: Reproducibility assessment, noise characterization, decoherence modeling.
 
 ```
-current corpus: cal-ibm-perth-20240402, cal-ibm-guadalupe-20240418
+current corpus: cal-hardware-27-20240402, cal-hardware-65-20240418
 ```
 
 ### `metadata`
@@ -163,7 +163,7 @@ current corpus: cal-ibm-perth-20240402, cal-ibm-guadalupe-20240418
 **Use case**: Backend identification, approximate noise floor estimation, cross-run comparison on same backend.
 
 ```
-current corpus: cal-ibm-kingston-20260423, cal-ibm-fez-20260305
+current corpus: cal-hardware-a-20260423, cal-hardware-b-20260305
 ```
 
 ### `absent`
@@ -182,18 +182,18 @@ current corpus: cal-ibm-kingston-20260423, cal-ibm-fez-20260305
 
 | Generation | Backends | Era | Qubits |
 |-----------|----------|-----|--------|
-| `ibm_herron` | ibm_fez, ibm_kingston | 2023-2026 | 100+ |
-| `ibm_eagle` | ibmq_guadalupe (H1) | 2021 | 65 |
-| `ibm_falcon` | ibmq_perth, ibmq_lima, ibmq_manila | 2020-2021 | 27 |
-| `simulator` | ibmq_qasm_simulator, aer_simulator | N/A | any |
-| `ibm_quera` | quera_ae | varies | varies |
+| `hardware_100` | hardware_a, hardware_b | 2023-2026 | 100+ |
+| `hardware_65` | hardware_65 | 2021 | 65 |
+| `hardware_27` | hardware_27a, hardware_27b, hardware_27c | 2020-2021 | 27 |
+| `simulator` | qasm_simulator, aer_simulator | N/A | any |
+| `quera` | quera_ae | varies | varies |
 | `unknown` | Cannot be determined | N/A | N/A |
 
-**Generation affects expected fidelity ranges**: Heron backends typically achieve higher fidelity than Falcon/Eagle. Expected real hardware fidelity range by generation:
+**Generation affects expected fidelity ranges**: Larger 100+ qubit devices typically achieve higher fidelity than 27-qubit and 65-qubit devices. Expected real hardware fidelity range by generation:
 
-- Heron: 0.79-0.87 (current corpus observations)
-- Eagle: 0.80-0.86
-- Falcon: 0.79-0.85
+- hardware_100: 0.79-0.87 (current corpus observations)
+- hardware_65: 0.80-0.86
+- hardware_27: 0.79-0.85
 - Simulator: 0.87-0.95
 
 ---
@@ -204,7 +204,7 @@ An artifact is **measured-tier ready** when ALL of the following are true:
 
 1. **Provenance exists** — `*.provenance.json` sidecar file present
 2. **At least one metric exists** — `fidelity`, `phi_deviation`, `sierpinski_score`, or `depth_invariant_fixed_point` is non-null
-3. **Backend is normalized** — No mixed naming (`ibm_perth` vs `ibmq_perth` on the same backend)
+3. **Backend is normalized** — No mixed naming (`Aer Simulator` vs `aer_simulator` on the same backend)
 4. **Calibration completeness at least `metadata`** — Non-simulator artifacts have a `calibration_snapshot_id` linking to a calibration snapshot with `calibration_completeness` ≠ `absent`
 
 **Run the quality gate**:
@@ -223,11 +223,11 @@ Every non-simulator hardware run should link to a calibration snapshot via `cali
 
 **Rule 1**: If a run executed on a specific date, link to the calibration snapshot with the closest prior timestamp on the same backend.
 
-**Rule 2**: If no calibration snapshot exists for that backend, link to the closest-generationally similar backend (e.g., `ibmq_lima` → `ibmq_guadalupe` as both are Falcon-era).
+**Rule 2**: If no calibration snapshot exists for that backend, link to the closest-generationally similar backend (e.g., `hardware_27b` → `hardware_27a` as both are 27-qubit class).
 
 **Rule 3**: If no calibration is available at all, set `calibration_snapshot_id = null` and the quality gate will flag it. Do NOT fabricate calibration data.
 
-**Rule 4**: Simulators (`ibmq_qasm_simulator`, `aer_simulator`) do not require calibration linking.
+**Rule 4**: Simulators (`qasm_simulator`, `aer_simulator`) do not require calibration linking.
 
 ---
 
@@ -265,7 +265,7 @@ Does the artifact have metrics compared to theory?
 
 | Evidence Class | Count | Artifacts |
 |---------------|-------|-----------|
-| historical_real | 19 | All QSG, IBM Quantum, and calibration records |
+| historical_real | 19 | All QSG, hardware, and calibration records |
 | synthetic_seed | 3 | 17-qubit phi-encoding reference, 27-qubit phi-encoding reference, phi-encoding-circuit-5q |
 | derived_summary | 0 | None yet — future planned for cross-run analyses |
 
@@ -278,15 +278,15 @@ Does the artifact have metrics compared to theory?
 
 | Calibration Completeness | Count | Notes |
 |-------------------------|-------|-------|
-| physical | 2 | cal-ibm-perth-20240402, cal-ibm-guadalupe-20240418 |
-| metadata | 2 | cal-ibm-kingston-20260423, cal-ibm-fez-20260305 |
+| physical | 2 | cal-hardware-27-20240402, cal-hardware-65-20240418 |
+| metadata | 2 | cal-hardware-a-20260423, cal-hardware-b-20260305 |
 | absent | 0 | All calibration records have at least metadata |
 
 | Backend Generation | Count | Notes |
 |-------------------|-------|-------|
-| ibm_herron | 7 | ibm_kingston + ibm_fez runs |
-| ibm_falcon | 3 | ibmq_lima, ibmq_manila, qsg-run-044 |
-| ibm_eagle | 1 | qsg-run-043 (ibmq_guadalupe) |
+| hardware_100 | 7 | hardware_a + hardware_b runs |
+| hardware_27 | 3 | hardware_27b, hardware_27c, qsg-run-044 |
+| hardware_65 | 1 | qsg-run-043 (hardware_65) |
 | simulator | 11 | QASM simulator runs |
 | unknown | 1 | one phi-scaling calibration record (metadata calibration) |
 
@@ -294,11 +294,11 @@ Does the artifact have metrics compared to theory?
 
 ## Physical Calibration Upgrade
 
-A `metadata`-level calibration snapshot can be upgraded to `physical` when T1/T2 data becomes available from IBM Quantum API or saved fixtures.
+A `metadata`-level calibration snapshot can be upgraded to `physical` when T1/T2 data becomes available from a hardware API or saved fixtures.
 
 ### When to Upgrade
 
-Upgrade when you obtain an IBM Quantum API calibration response payload containing:
+Upgrade when you obtain a hardware API calibration response payload containing:
 - `t1_times`: non-empty dict of T1 coherence times (in µs) keyed by qubit index
 - `t2_times`: non-empty dict of T2 coherence times (in µs) keyed by qubit index
 
@@ -308,22 +308,22 @@ Upgrade when you obtain an IBM Quantum API calibration response payload containi
 from gre.research import calibration_fetch
 
 # Load the existing metadata snapshot
-existing = calibration_fetch.load_calibration_from_file("imports/calibration/cal-ibm-kingston-20260423.json")
+existing = calibration_fetch.load_calibration_from_file("imports/calibration/cal-hardware-a-20260423.json")
 
-# Parse the new physical payload (from IBM API or saved fixture)
-new_payload = calibration_fetch.parse_ibm_calibration_payload(
-    saved_ibm_api_response,
-    source_ref="/path/to/ibm_api_calibration_response.json"
+# Parse the new physical payload (from hardware API or saved fixture)
+new_payload = calibration_fetch.parse_calibration_payload(
+    saved_hardware_api_response,
+    source_ref="/path/to/hardware_api_calibration_response.json"
 )
 
 # Upgrade in place — returns UpgradeResult
 result = calibration_fetch.upgrade_calibration_snapshot(existing, new_payload)
 print(result.message)
-# → "Upgraded ibm_kingston from metadata to physical. Fields updated: t1_times, t2_times, ..."
+# → "Upgraded hardware from metadata to physical. Fields updated: t1_times, t2_times, ..."
 
 # Save the upgraded snapshot back
 import json
-with open("imports/calibration/cal-ibm-kingston-20260423.json", "w") as f:
+with open("imports/calibration/cal-hardware-a-20260423.json", "w") as f:
     json.dump(existing, f, indent=2)
 ```
 
@@ -343,7 +343,7 @@ with open("imports/calibration/cal-ibm-kingston-20260423.json", "w") as f:
 
 ```python
 # This raises — payload claims physical but has no T1 data
-new_payload = {"backend": "ibm_kingston", "calibration_completeness": "physical", "t2_times": {...}}
+new_payload = {"backend": "hardware", "calibration_completeness": "physical", "t2_times": {...}}
 result = calibration_fetch.upgrade_calibration_snapshot(existing, new_payload)
 # → ValueError: new_data must contain non-empty t1_times AND t2_times to upgrade
 ```
@@ -355,7 +355,7 @@ When multiple calibration snapshots exist for the same backend (e.g., from diffe
 ```python
 from gre.research import calibration_fetch
 
-snapshots = calibration_fetch.load_calibration_from_file("imports/calibration/cal-ibm-kingston-20260423.json")
+snapshots = calibration_fetch.load_calibration_from_file("imports/calibration/cal-hardware-a-20260423.json")
 # Actually: load multiple files, put in a list
 snapshots = [snap1, snap2, snap3]
 best = calibration_fetch.resolve_best_snapshot(snapshots, prefer_most_physical=True)
@@ -369,9 +369,9 @@ Resolution order (first wins):
 
 ### Current Corpus Status
 
-- **2 physical**: `cal-ibm-perth-20240402`, `cal-ibm-guadalupe-20240418` — full T1/T2 available
-- **2 metadata**: `cal-ibm-kingston-20260423`, `cal-ibm-fez-20260305` — awaiting IBM API data
-- **P0 gap**: Obtain physical calibration for `ibm_kingston` and `ibm_fez` from IBM Quantum API
+- **2 physical**: `cal-hardware-27-20240402`, `cal-hardware-65-20240418` — full T1/T2 available
+- **2 metadata**: `cal-hardware-a-20260423`, `cal-hardware-b-20260305`: awaiting hardware API data
+- **P0 gap**: Obtain physical calibration for `hardware_a` and `hardware_b` from the hardware API
 
 ---
 

@@ -16,8 +16,8 @@ imports/
 │   ├── sierpinski-level5-ifs.provenance.json
 │   └── sierpinski-level5-ifs.summary.md
 ├── calibration/                  # Calibration snapshots
-│   ├── cal-ibm-perth-20240402.json
-│   └── cal-ibm-perth-20240402.provenance.json
+│   ├── cal-hardware-20240402.json
+│   └── cal-hardware-20240402.provenance.json
 └── _templates/                   # Reference templates
     ├── hardware_run_template.md
     ├── provenance_sidecar_template.json
@@ -122,7 +122,7 @@ Human-readable summary with structured claims and metrics.
 # Sierpinski Level 5 — IFS Route
 
 **Date**: 2024-02-20
-**Backend**: ibmq_qasm_simulator
+**Backend**: aer_simulator
 **Level**: 5
 **Fidelity**: 0.891
 
@@ -164,7 +164,7 @@ The normalizer module (`gre/research/normalizers.py`) handles:
 1. **Field alias resolution** — `experimentId`, `run_id`, `experiment_id` all map to `experiment_id`
 2. **Type coercion** — String `"0.891"` → float `0.891`
 3. **Default values** — Unknown backend → `"unknown"`, missing hypothesis → `ExperimentTag.OTHER`
-4. **Backend name canonicalization** — `ibmq_perth`, `ibm_perth` → `ibmq_perth`
+4. **Backend name canonicalization** — aliases such as `local_aer` map to `aer_simulator`
 5. **Date normalization** — Multiple date formats → ISO-8601
 
 ## Auto-Detection

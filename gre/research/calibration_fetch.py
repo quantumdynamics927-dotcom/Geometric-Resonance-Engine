@@ -1,21 +1,21 @@
-"""Local-first IBM Quantum calibration data ingestion.
+"""Local-first calibration data ingestion.
 
 Supports loading from:
-  - IBM Quantum API saved response payloads (full physical calibration)
+  - Saved hardware API response payloads (full physical calibration)
   - Metadata-only snapshots (backend + timestamp, no T1/T2 data)
   - Mixed sets where the newest snapshot is physical but older ones are not
 
 Workflow:
-  1. Save IBM Quantum API calibration responses as JSON fixtures locally
-  2. Load via load_calibration_from_file() or parse_ibm_calibration_payload()
+  1. Save hardware API calibration responses as JSON fixtures locally
+  2. Load via load_calibration_from_file() or parse_calibration_payload()
   3. infer_calibration_completeness() detects physical vs metadata vs absent
   4. upgrade_calibration_snapshot() safely upgrades a metadata snapshot to physical
      when new data is available, without losing provenance
 
-Example saved IBM API calibration payload (saved from IBM Quantum API):
+Example saved hardware API calibration payload:
 ```json
 {
-  "backend": "ibm_kingston",
+  "backend": "hardware",
   "timestamp": "2026-04-23T12:00:00Z",
   "t1_times": {"0": 95.3, "1": 102.1, ...},
   "t2_times": {"0": 180.2, "1": 175.6, ...},
@@ -26,7 +26,7 @@ Example saved IBM API calibration payload (saved from IBM Quantum API):
   "connectivity": [[0,1],[1,2],...],
   "qubit_count": 127,
   "basis_gates": ["cx", "sx", "x", "rz", "id"],
-  "source": "ibm-quantum-api"
+  "source": "hardware-api"
 }
 ```
 
@@ -43,12 +43,12 @@ from typing import Any, TypedDict
 
 
 # ---------------------------------------------------------------------------
-# Typed dicts for IBM API payload
+# Typed dicts for hardware API payload
 # ---------------------------------------------------------------------------
 
 
-class IBMCalibrationPayload(TypedDict, total=False):
-    """Shape of a saved IBM Quantum API calibration response."""
+class CalibrationPayload(TypedDict, total=False):
+    """Shape of a saved hardware API calibration response."""
 
     backend: str
     timestamp: str
@@ -92,7 +92,7 @@ def infer_calibration_completeness(payload: dict[str, Any]) -> str:
       3. ABSENT    — no recognizable calibration fields at all
 
     Args:
-        payload: Parsed JSON dict from an IBM API calibration response,
+        payload: Parsed JSON dict from a hardware API calibration response,
                  OR a CalibrationSnapshot dict (historical record)
 
     Returns:
@@ -135,21 +135,21 @@ def has_physical_calibration_data(payload: dict[str, Any]) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Parsing IBM API calibration payload
+# Parsing hardware API calibration payload
 # ---------------------------------------------------------------------------
 
 
-def parse_ibm_calibration_payload(
+def parse_calibration_payload(
     payload: dict[str, Any],
     *,
     source_ref: str | None = None,
 ) -> dict[str, Any]:
-    """Normalise an IBM Quantum API calibration response into a
+    """Normalise a hardware API calibration response into a
     CalibrationSnapshot-compatible dict.
 
     Args:
-        payload: Raw parsed JSON from a saved IBM API calibration response.
-                 May contain IBM-specific field names (camelCase, snake_case,
+        payload: Raw parsed JSON from a saved hardware API calibration response.
+                 May contain vendor-specific field names (camelCase, snake_case,
                  or non-standard keys). All are normalised to snake_case.
         source_ref: Optional path/URL reference to the original payload file
                     (for provenance).
@@ -178,13 +178,13 @@ def parse_ibm_calibration_payload(
     backend = payload.get("backend") or payload.get("backend_name")
     if not backend:
         raise ValueError(
-            "IBM calibration payload missing required field: 'backend'"
+            "Calibration payload missing required field: 'backend'"
         )
 
     timestamp = payload.get("timestamp") or payload.get("created") or payload.get("date")
     if not timestamp:
         raise ValueError(
-            f"IBM calibration payload for {backend!r} missing required field: "
+            f"Calibration payload for {backend!r} missing required field: "
             "'timestamp' (or 'created' / 'date')"
         )
 
@@ -251,10 +251,10 @@ def parse_ibm_calibration_payload(
 
 
 def load_calibration_from_file(path: str | Path) -> dict[str, Any]:
-    """Load and parse a saved IBM Quantum calibration JSON file.
+    """Load and parse a saved calibration JSON file.
 
     Handles two formats:
-      - IBM API payload format (from ibm-quantum-api source)
+      - Hardware API payload format (from hardware-api source)
       - Already-normalised CalibrationSnapshot format (backward compat)
 
     Args:
@@ -279,13 +279,13 @@ def load_calibration_from_file(path: str | Path) -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise ValueError(f"Expected dict in {p}, got {type(raw).__name__}")
 
-    # Detect format: IBM API payload has 'source' == 'ibm-quantum-api'
+    # Detect format: hardware API payload has 'source' == 'hardware-api'
     # or 'timestamp' + 'backend' without 'calibration_completeness' (already normalised)
-    is_ibm_api_format = raw.get("source") == "ibm-quantum-api"
-    is_raw_snapshot = "calibration_completeness" not in raw and not is_ibm_api_format
+    is_hardware_api_format = raw.get("source") == "hardware-api"
+    is_raw_snapshot = "calibration_completeness" not in raw and not is_hardware_api_format
 
-    if is_ibm_api_format:
-        return parse_ibm_calibration_payload(raw, source_ref=str(p))
+    if is_hardware_api_format:
+        return parse_calibration_payload(raw, source_ref=str(p))
 
     # Already a CalibrationSnapshot (possibly partially filled)
     # Normalise missing fields to empty defaults
@@ -389,7 +389,7 @@ def upgrade_calibration_snapshot(
 
     Args:
         existing: Current state of the CalibrationSnapshot dict.
-        new_data: New calibration data (from parse_ibm_calibration_payload or
+        new_data: New calibration data (from parse_calibration_payload or
                   load_calibration_from_file).
         allow_downgrade: If True, allow a physical snapshot to be downgraded
                          to metadata when new_data lacks physical fields.

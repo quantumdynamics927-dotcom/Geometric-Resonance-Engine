@@ -15,7 +15,7 @@ Quick start::
     projects = list_projects(corpus)
 
     # Query hardware runs
-    runs = corpus.find_runs(depth=5, backend="ibmq_qasm_simulator")
+    runs = corpus.find_runs(depth=5, backend="aer_simulator")
 
     # Compare a new result to historical runs
     from gre.research import compare_to_generated
@@ -23,7 +23,7 @@ Quick start::
         corpus=corpus,
         graph_nodes=33,
         depth=3,
-        backend="ibmq_qasm_simulator",
+        backend="aer_simulator",
         fidelity=0.891,
     )
 """
@@ -216,7 +216,7 @@ def query_runs(
 
     Example::
 
-        runs = query_runs(depth=5, backend="ibmq_qasm_simulator")
+        runs = query_runs(depth=5, backend="aer_simulator")
         for run in runs:
             print(f"{run.metadata.experiment_id}: fidelity={run.fidelity}")
     """
@@ -299,7 +299,7 @@ def compare_to_generated(
             corpus=corpus,
             graph_nodes=33,
             depth=3,
-            backend="ibmq_qasm_simulator",
+            backend="aer_simulator",
             fidelity=0.891,
         )
         print(f"Best match: {comparison.best_match_similarity:.3f}")
@@ -400,7 +400,7 @@ __all__ = [
     "calibration_fetch",
     "infer_calibration_completeness",
     "has_physical_calibration_data",
-    "parse_ibm_calibration_payload",
+    "parse_calibration_payload",
     "load_calibration_from_file",
     "upgrade_calibration_snapshot",
     "resolve_best_snapshot",

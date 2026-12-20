@@ -391,7 +391,7 @@ def _infer_artifact_type(dir_name: str, stem: str, suffix: str) -> str:
     # Stem-based inference
     if "sierpinski" in stem.lower() or "pascal" in stem.lower():
         return "sierpinski_experiment"
-    if "cal" in stem.lower() and "ibm" in stem.lower():
+    if "cal" in stem.lower():
         return "calibration"
 
     return "hardware_run"

@@ -10,7 +10,7 @@ from gre.research import calibration_fetch
 
 
 METADATA_SNAPSHOT = {
-    "backend": "ibm_kingston",
+    "backend": "hardware",
     "timestamp": "2026-04-23T12:00:00Z",
     "t1_times": {},
     "t2_times": {},
@@ -27,7 +27,7 @@ METADATA_SNAPSHOT = {
 
 
 PHYSICAL_PAYLOAD = {
-    "backend": "ibm_kingston",
+    "backend": "hardware",
     "timestamp": "2026-04-23T12:00:00Z",
     "t1_times": {"0": 95.3, "1": 102.1, "2": 88.7},
     "t2_times": {"0": 180.2, "1": 175.6, "2": 190.1},
@@ -38,12 +38,12 @@ PHYSICAL_PAYLOAD = {
     "connectivity": [[0, 1], [1, 2]],
     "qubit_count": 127,
     "basis_gates": ["cx", "sx", "x", "rz", "id"],
-    "source": "ibm-quantum-api",
+    "source": "hardware-api",
 }
 
 
 METADATA_ONLY_PAYLOAD = {
-    "backend": "ibm_fez",
+    "backend": "hardware_b",
     "timestamp": "2026-03-05T09:00:00Z",
     "calibration_completeness": "metadata",
     # No t1_times / t2_times — purely a metadata record
@@ -74,7 +74,7 @@ class TestInferCalibrationCompleteness:
 
     def test_metadata_when_only_backend_present(self):
         assert (
-            calibration_fetch.infer_calibration_completeness({"backend": "ibm_kingston"})
+            calibration_fetch.infer_calibration_completeness({"backend": "hardware"})
             == "metadata"
         )
 
@@ -129,16 +129,16 @@ class TestHasPhysicalCalibrationData:
 
 
 # ---------------------------------------------------------------------------
-# parse_ibm_calibration_payload
+# parse_calibration_payload
 # ---------------------------------------------------------------------------
 
 
-class TestParseIbmCalibrationPayload:
+class TestParseCalibrationPayload:
     def test_parses_physical_payload(self):
-        result = calibration_fetch.parse_ibm_calibration_payload(
-            PHYSICAL_PAYLOAD, source_ref="/path/to/ibm_api_response.json"
+        result = calibration_fetch.parse_calibration_payload(
+            PHYSICAL_PAYLOAD, source_ref="/path/to/hardware_api_response.json"
         )
-        assert result["backend"] == "ibm_kingston"
+        assert result["backend"] == "hardware"
         assert result["timestamp"] == "2026-04-23T12:00:00Z"
         assert result["t1_times"] == {"0": 95.3, "1": 102.1, "2": 88.7}
         assert result["t2_times"] == {"0": 180.2, "1": 175.6, "2": 190.1}
@@ -150,46 +150,46 @@ class TestParseIbmCalibrationPayload:
         assert result["qubit_count"] == 127
         assert result["basis_gates"] == ["cx", "sx", "x", "rz", "id"]
         assert result["calibration_completeness"] == "physical"
-        assert result["source_payload_ref"] == "/path/to/ibm_api_response.json"
+        assert result["source_payload_ref"] == "/path/to/hardware_api_response.json"
 
     def test_parses_string_qubit_count(self):
         payload = dict(PHYSICAL_PAYLOAD)
-        payload["qubit_count"] = "127"  # IBM sometimes returns string
-        result = calibration_fetch.parse_ibm_calibration_payload(payload)
+        payload["qubit_count"] = "127"  # some APIs return a string
+        result = calibration_fetch.parse_calibration_payload(payload)
         assert result["qubit_count"] == 127
 
     def test_missing_backend_raises(self):
         payload = {"timestamp": "2026-04-23T12:00:00Z", "t1_times": {"0": 1.0}}
         with pytest.raises(ValueError, match="backend"):
-            calibration_fetch.parse_ibm_calibration_payload(payload)
+            calibration_fetch.parse_calibration_payload(payload)
 
     def test_missing_timestamp_raises(self):
-        payload = {"backend": "ibm_kingston", "t1_times": {"0": 1.0}}
+        payload = {"backend": "hardware", "t1_times": {"0": 1.0}}
         with pytest.raises(ValueError, match="timestamp"):
-            calibration_fetch.parse_ibm_calibration_payload(payload)
+            calibration_fetch.parse_calibration_payload(payload)
 
     def test_camelcase_backend_name_normalised(self):
         payload = dict(PHYSICAL_PAYLOAD)
         del payload["backend"]
-        payload["backend_name"] = "ibm_kingston"  # camelCase variant
-        result = calibration_fetch.parse_ibm_calibration_payload(payload)
-        assert result["backend"] == "ibm_kingston"
+        payload["backend_name"] = "hardware"  # camelCase variant
+        result = calibration_fetch.parse_calibration_payload(payload)
+        assert result["backend"] == "hardware"
 
     def test_camelcase_timestamp_normalised(self):
         payload = dict(PHYSICAL_PAYLOAD)
         del payload["timestamp"]
         payload["created"] = "2026-04-23T12:00:00Z"  # alternate field
-        result = calibration_fetch.parse_ibm_calibration_payload(payload)
+        result = calibration_fetch.parse_calibration_payload(payload)
         assert result["timestamp"] == "2026-04-23T12:00:00Z"
 
     def test_catches_missing_t1_and_t2(self):
         # Missing T1/T2 is detected by infer_completeness not parse
         payload = {
-            "backend": "ibm_kingston",
+            "backend": "hardware",
             "timestamp": "2026-04-23T12:00:00Z",
             # no t1_times or t2_times
         }
-        result = calibration_fetch.parse_ibm_calibration_payload(payload)
+        result = calibration_fetch.parse_calibration_payload(payload)
         assert result["calibration_completeness"] == "metadata"
 
 
@@ -201,7 +201,7 @@ class TestParseIbmCalibrationPayload:
 class TestUpgradeCalibrationSnapshot:
     def test_metadata_to_physical_upgrade(self):
         existing = dict(METADATA_SNAPSHOT)
-        new_data = calibration_fetch.parse_ibm_calibration_payload(
+        new_data = calibration_fetch.parse_calibration_payload(
             PHYSICAL_PAYLOAD, source_ref="/path/to/physical.json"
         )
         result = calibration_fetch.upgrade_calibration_snapshot(existing, new_data)
@@ -217,12 +217,12 @@ class TestUpgradeCalibrationSnapshot:
 
     def test_physical_to_physical_merge(self):
         existing = {
-            **calibration_fetch.parse_ibm_calibration_payload(PHYSICAL_PAYLOAD),
+            **calibration_fetch.parse_calibration_payload(PHYSICAL_PAYLOAD),
             "calibration_completeness": "physical",
         }
         # Newer payload with more qubits
         newer = {
-            "backend": "ibm_kingston",
+            "backend": "hardware",
             "timestamp": "2026-04-24T12:00:00Z",
             "t1_times": {"0": 95.3, "1": 102.1, "2": 88.7, "3": 91.0},
             "t2_times": {"0": 180.2, "1": 175.6, "2": 190.1, "3": 185.0},
@@ -241,12 +241,12 @@ class TestUpgradeCalibrationSnapshot:
 
     def test_physical_to_physical_keeps_existing_when_more_complete(self):
         existing = {
-            **calibration_fetch.parse_ibm_calibration_payload(PHYSICAL_PAYLOAD),
+            **calibration_fetch.parse_calibration_payload(PHYSICAL_PAYLOAD),
             "calibration_completeness": "physical",
         }
         # Newer but with fewer populated fields
         newer = {
-            "backend": "ibm_kingston",
+            "backend": "hardware",
             "timestamp": "2026-04-24T12:00:00Z",
             "t1_times": {"0": 95.3},  # fewer entries
             "t2_times": {"0": 180.2},
@@ -265,7 +265,7 @@ class TestUpgradeCalibrationSnapshot:
 
     def test_physical_existing_metadata_new_preserved_without_downgrade(self):
         existing = {
-            **calibration_fetch.parse_ibm_calibration_payload(PHYSICAL_PAYLOAD),
+            **calibration_fetch.parse_calibration_payload(PHYSICAL_PAYLOAD),
             "calibration_completeness": "physical",
         }
         newer = dict(METADATA_ONLY_PAYLOAD)
@@ -277,7 +277,7 @@ class TestUpgradeCalibrationSnapshot:
 
     def test_physical_existing_metadata_new_downgrades_when_allowed(self):
         existing = {
-            **calibration_fetch.parse_ibm_calibration_payload(PHYSICAL_PAYLOAD),
+            **calibration_fetch.parse_calibration_payload(PHYSICAL_PAYLOAD),
             "calibration_completeness": "physical",
         }
         newer = dict(METADATA_ONLY_PAYLOAD)
@@ -298,11 +298,11 @@ class TestUpgradeCalibrationSnapshot:
 
     def test_absent_to_physical_upgrade(self):
         existing = {
-            "backend": "ibm_kingston",
+            "backend": "hardware",
             "timestamp": "2026-04-23T12:00:00Z",
             "calibration_completeness": "absent",
         }
-        newer = calibration_fetch.parse_ibm_calibration_payload(
+        newer = calibration_fetch.parse_calibration_payload(
             PHYSICAL_PAYLOAD, source_ref="/path/to/physical.json"
         )
         result = calibration_fetch.upgrade_calibration_snapshot(existing, newer)
@@ -313,7 +313,7 @@ class TestUpgradeCalibrationSnapshot:
     def test_missing_t1_in_new_data_raises(self):
         existing = dict(METADATA_SNAPSHOT)
         newer = {
-            "backend": "ibm_kingston",
+            "backend": "hardware",
             "timestamp": "2026-04-23T12:00:00Z",
             "t2_times": {"0": 180.2},
             # No t1_times → not physical, hits Case 4 (metadata→metadata, no change).
@@ -336,7 +336,7 @@ class TestUpgradeCalibrationSnapshot:
     def test_missing_t2_in_new_data_raises(self):
         existing = dict(METADATA_SNAPSHOT)
         newer = {
-            "backend": "ibm_kingston",
+            "backend": "hardware",
             "timestamp": "2026-04-23T12:00:00Z",
             "t1_times": {"0": 95.3},
             "calibration_completeness": "physical",
@@ -353,7 +353,7 @@ class TestUpgradeCalibrationSnapshot:
     def test_empty_t1_in_new_data_raises(self):
         existing = dict(METADATA_SNAPSHOT)
         newer = {
-            "backend": "ibm_kingston",
+            "backend": "hardware",
             "timestamp": "2026-04-23T12:00:00Z",
             "t1_times": {},
             "t2_times": {"0": 180.2},
@@ -413,20 +413,20 @@ class TestResolveBestSnapshot:
 
     def test_physical_preferred_over_metadata(self):
         metadata = dict(METADATA_SNAPSHOT)
-        physical = calibration_fetch.parse_ibm_calibration_payload(PHYSICAL_PAYLOAD)
+        physical = calibration_fetch.parse_calibration_payload(PHYSICAL_PAYLOAD)
         # Order reversed so physical would be first only if sorting works
         result = calibration_fetch.resolve_best_snapshot([metadata, physical])
         assert result["calibration_completeness"] == "physical"
 
     def test_metadata_preferred_over_absent(self):
         metadata = dict(METADATA_SNAPSHOT)
-        absent = {"backend": "ibm_kingston", "timestamp": "2026-04-23T12:00:00Z"}
+        absent = {"backend": "hardware", "timestamp": "2026-04-23T12:00:00Z"}
         result = calibration_fetch.resolve_best_snapshot([absent, metadata])
         assert result["calibration_completeness"] == "metadata"
 
     def test_most_populated_wins_at_same_tier(self):
-        less_physical = calibration_fetch.parse_ibm_calibration_payload(PHYSICAL_PAYLOAD)
-        more_physical = calibration_fetch.parse_ibm_calibration_payload(PHYSICAL_PAYLOAD)
+        less_physical = calibration_fetch.parse_calibration_payload(PHYSICAL_PAYLOAD)
+        more_physical = calibration_fetch.parse_calibration_payload(PHYSICAL_PAYLOAD)
         # Add extra fields to more_physical
         more_physical["t1_times"]["3"] = 91.0
         more_physical["t2_times"]["3"] = 185.0
@@ -435,9 +435,9 @@ class TestResolveBestSnapshot:
         assert result == more_physical
 
     def test_newest_timestamp_wins_at_same_tier_same_population(self):
-        older = calibration_fetch.parse_ibm_calibration_payload(PHYSICAL_PAYLOAD)
+        older = calibration_fetch.parse_calibration_payload(PHYSICAL_PAYLOAD)
         older["timestamp"] = "2026-04-23T00:00:00Z"
-        newer = calibration_fetch.parse_ibm_calibration_payload(PHYSICAL_PAYLOAD)
+        newer = calibration_fetch.parse_calibration_payload(PHYSICAL_PAYLOAD)
         newer["timestamp"] = "2026-04-24T00:00:00Z"
         result = calibration_fetch.resolve_best_snapshot([older, newer])
         assert result["timestamp"] == "2026-04-24T00:00:00Z"
