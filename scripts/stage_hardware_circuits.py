@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage hardware-executable QASM circuits and metadata stubs for manual IBM Quantum submission.
+"""Stage hardware-executable QASM circuits and metadata stubs for manual hardware submission.
 
 Generates QASM + provenance metadata for pascal_mod2, rule90, and hanoi at levels 4 and 5.
 Output: staged/hardware_run_plan/{route}-{level}-{backend}.qasm + .metadata.json
@@ -35,12 +35,12 @@ warnings.filterwarnings("ignore")
 
 HARDWARE_TARGETS = [
     # (route, level, target_backends)
-    ("hanoi", 4, ["ibm_kingston", "ibm_fez"]),
-    ("hanoi", 5, ["ibm_kingston", "ibm_fez"]),
-    ("pascal_mod2", 4, ["ibm_kingston", "ibm_fez"]),
-    ("pascal_mod2", 5, ["ibm_kingston", "ibm_fez"]),
-    ("rule90", 4, ["ibm_kingston", "ibm_fez"]),
-    ("rule90", 5, ["ibm_kingston", "ibm_fez"]),
+    ("hanoi", 4, ["hardware_a", "hardware_b"]),
+    ("hanoi", 5, ["hardware_a", "hardware_b"]),
+    ("pascal_mod2", 4, ["hardware_a", "hardware_b"]),
+    ("pascal_mod2", 5, ["hardware_a", "hardware_b"]),
+    ("rule90", 4, ["hardware_a", "hardware_b"]),
+    ("rule90", 5, ["hardware_a", "hardware_b"]),
 ]
 
 # Recommended shot count to match existing corpus statistical rigor
@@ -139,13 +139,13 @@ def write_staged_files(route: str, level: int, backends: list[str], dry_run: boo
             "expected_lambda2": meta["spectral_gap"],
             "expected_attractor": meta["attractor_label"],
             "notes": (
-                f"Submit via: ibm quantum job submit {qasm_path.name} --backend {backend} --shots {planned_shots}\n"
-                f"After execution, import via: python scripts/import_new_ibm_jobs.py --source staged_hardware\n"
+                f"Submit via: local qiskit submit {qasm_path.name} --backend {backend} --shots {planned_shots}\n"
+                f"After execution, import via: python scripts/import_hardware_jobs.py --source staged_hardware\n"
                 f"Expected spectral gap: {meta['spectral_gap']:.6f} (structurally distinct from ifs~0.034)"
                 if route == "hanoi" and level == 4
                 else (
-                    f"Submit via: ibm quantum job submit {qasm_path.name} --backend {backend} --shots {planned_shots}\n"
-                    f"After execution, import via: python scripts/import_new_ibm_jobs.py --source staged_hardware"
+                    f"Submit via: local qiskit submit {qasm_path.name} --backend {backend} --shots {planned_shots}\n"
+                    f"After execution, import via: python scripts/import_hardware_jobs.py --source staged_hardware"
                 )
             ),
         }
@@ -158,10 +158,10 @@ def write_staged_files(route: str, level: int, backends: list[str], dry_run: boo
 
 
 def _infer_calibration_snapshot(backend: str) -> str:
-    if backend == "ibm_kingston":
-        return "cal-ibm-kingston-20260423"
-    elif backend == "ibm_fez":
-        return "cal-ibm-fez-20260305"
+    if backend == "hardware_a":
+        return "cal-hardware-a-20260423"
+    elif backend == "hardware_b":
+        return "cal-hardware-b-20260305"
     return ""
 
 
@@ -170,11 +170,11 @@ def _infer_calibration_snapshot(backend: str) -> str:
 # ---------------------------------------------------------------------------
 
 def main():
-    parser = argparse.ArgumentParser(description="Stage QASM circuits for manual IBM submission")
+    parser = argparse.ArgumentParser(description="Stage QASM circuits for manual hardware submission")
     parser.add_argument("--dry-run", action="store_true", help="Show what would be written")
     args = parser.parse_args()
 
-    print("Staging hardware circuits for manual IBM Quantum submission")
+    print("Staging hardware circuits for manual hardware submission")
     print(f"Shot count per job: {SHOT_COUNT}")
     print()
 
@@ -185,8 +185,8 @@ def main():
     print()
     print("Staging complete. Review staged/hardware_run_plan/ before manual submission.")
     print()
-    print("After execution, add 'staged_hardware' to SOURCES in import_new_ibm_jobs.py")
-    print("and run: python scripts/import_new_ibm_jobs.py --source staged_hardware")
+    print("After execution, add 'staged_hardware' to SOURCES in import_hardware_jobs.py")
+    print("and run: python scripts/import_hardware_jobs.py --source staged_hardware")
 
 
 if __name__ == "__main__":

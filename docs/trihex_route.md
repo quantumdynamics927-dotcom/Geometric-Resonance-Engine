@@ -55,7 +55,7 @@ print(f"eigenphase spacing ratio s2/s3: {rd.eigenphase_spacing_ratio}")
 |---|---|---|
 | `coined` walk | Yes | Uses Szegedy's operator for non-regular graphs; s₂/s₃ is coin-insensitive via Szegedy |
 | `staggered` walk | Yes | No eigenphase ratio (continuous-time) |
-| IBM hardware | Not implemented | Route-specific circuit builder not yet ported |
+| Hardware execution | Not implemented | Route-specific circuit builder not yet ported |
 | All 3 metallic coins | Yes | `golden`, `silver`, `bronze` |
 
 ## Graph Regularity and Shift Unitarity
@@ -183,5 +183,5 @@ The honeycomb macro topology is non-regular (degree 2–70), making the standard
 ## Limitations
 
 - `staggered` walk does not compute `eigenphase_spacing_ratio` (continuous-time formulation has no unitary operator).
-- IBM hardware execution not yet implemented for this route.
+- Hardware execution not yet implemented for this route.
 - Node positions are 2D projections of cube coordinates; internal triangle positions are approximate.

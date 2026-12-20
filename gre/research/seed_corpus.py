@@ -97,7 +97,7 @@ def infer_kind(data: Dict[str, Any], source_path: Path) -> str:
     path_lower = str(source_path).lower()
     if "sierpinski" in path_lower or "pascal" in path_lower:
         return "sierpinski_experiment"
-    if "cal" in path_lower and "ibm" in path_lower:
+    if "cal" in path_lower:
         return "calibration"
     return "hardware_run"
 

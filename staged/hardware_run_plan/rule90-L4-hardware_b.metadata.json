@@ -2,11 +2,11 @@
   "submission_stub": true,
   "route": "rule90",
   "level": 4,
-  "target_backend": "ibm_fez",
+  "target_backend": "hardware_b",
   "planned_shots": 8192,
   "hypothesis_tag": "sierpinski_depth_invariant",
   "circuit_family": "fractal_walk",
-  "calibration_snapshot_id": "cal-ibm-fez-20260305",
+  "calibration_snapshot_id": "cal-hardware-b-20260305",
   "compiler_metadata": {
     "route": "rule90",
     "level": 4,
@@ -23,7 +23,7 @@
     "emit_timestamp": "2026-07-16T21:01:03.628312Z"
   },
   "manual_submission_fields": {
-    "backend": "ibm_fez",
+    "backend": "hardware_b",
     "shots": 8192,
     "job_tags": [
       "route:rule90",
@@ -34,5 +34,5 @@
   },
   "expected_lambda2": 1.716075601562292e-54,
   "expected_attractor": "decreasing_delocalizing_none",
-  "notes": "Submit via: ibm quantum job submit rule90-L4-ibm_fez.qasm --backend ibm_fez --shots 8192\nAfter execution, import via: python scripts/import_new_ibm_jobs.py --source staged_hardware"
+  "notes": "Submit via: local qiskit submit rule90-L4-hardware_b.qasm --backend hardware_b --shots 8192\nAfter execution, import via: python scripts/import_hardware_jobs.py --source staged_hardware"
 }

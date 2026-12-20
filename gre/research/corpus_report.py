@@ -479,7 +479,7 @@ def report_measured_tier_ready(catalog: CorpusCatalog) -> None:
     An artifact is measured-tier ready when ALL of:
     - provenance exists
     - at least one metric exists (fidelity, phi_deviation, sierpinski_score, or fixed_point)
-    - backend is normalized (no 'ibm_' prefix mixed with 'ibmq_' on same backend)
+    - backend is normalized (canonical simulator or hardware identifier)
     - calibration_completeness is at least 'metadata' (physical or metadata)
     """
     print_section("Quality Gate: Measured-Tier Ready")
@@ -516,15 +516,7 @@ def report_measured_tier_ready(catalog: CorpusCatalog) -> None:
 
         # 3. Backend normalization check
         backend = data.get("backend", "")
-        if backend.startswith("ibm_") and any(
-            b.startswith("ibmq_") for b in [data.get("backend", "")]
-        ):
-            reasons.append("mixed backend naming")
-        # Also flag known inconsistencies
-        inconsistent_backends = {
-            "ibm_perth", "ibm_guadalupe",
-        }
-        if backend in inconsistent_backends:
+        if not backend or backend != backend.strip().lower().replace(" ", "_"):
             reasons.append(f"non-normalized backend name '{backend}'")
 
         # 4. Calibration completeness check (for non-simulator hardware runs)

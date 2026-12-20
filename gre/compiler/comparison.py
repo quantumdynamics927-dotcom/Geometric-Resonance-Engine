@@ -122,7 +122,7 @@ class CorpusComparisonView:
 
     def by_fidelity(
         self,
-        backend: str = "ibmq_qasm_simulator",
+        backend: str = "aer_simulator",
     ) -> MatchSummary:
         """Match by qubit_count ≈ graph node count, depth ≈ walk_steps."""
         n = self._graph_nodes()

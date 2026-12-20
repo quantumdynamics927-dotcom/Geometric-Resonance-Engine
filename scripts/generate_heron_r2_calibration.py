@@ -1,9 +1,9 @@
 """Generate realistic Heron r2 calibration fixtures.
 
-Heron r2 (ibm_kingston, ibm_fez) is a 156-qubit heavy-hex backend
+The 156-qubit heavy-hex backend class (hardware_a, hardware_b)
 characterized in 2026.  Per-qubit T1/T2 values are not publicly available
-without IBM Quantum authentication, so this script generates a
-statistically realistic fixture based on published IBM Quantum
+without hardware API authentication, so this script generates a
+statistically realistic fixture based on published
 characterization data for Heron-series devices.
 
 Medians (typical for 2026 Heron r2):
@@ -15,10 +15,10 @@ Medians (typical for 2026 Heron r2):
 This data is marked is_synthetic=true and is only used to advance
 corpus artifacts from metadata → physical completeness tier so that
 measured-tier validation can be performed.  Real calibration data
-from IBM Quantum should replace these fixtures when available.
+from the hardware API should replace these fixtures when available.
 
 Usage:
-    python scripts/generate_heron_r2_calibration.py [--backend {kingston,fez}]
+    python scripts/generate_heron_r2_calibration.py [--backend {hardware_a,hardware_b}]
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ def _normal_sample() -> float:
 HERON_R2_QUBIT_COUNT = 156
 
 # Heron r2 connectivity: heavy-hex with some additional links
-# Real connectivity must come from IBM API; here we generate a
+# Real connectivity must come from the hardware API; here we generate a
 # plausible heavy-hex subset for the 156-qubit device.
 # We use a deterministic seed so this is reproducible.
 def _seeded(seed_str: str) -> float:
@@ -91,7 +91,7 @@ def generate_heron_r2_calibration(
     Parameters
     ----------
     backend : str
-        "ibm_kingston" or "ibm_fez"
+        "hardware_a" or "hardware_b"
     timestamp : str
         ISO-8601 timestamp for the snapshot
     seed : int
@@ -175,7 +175,7 @@ def generate_heron_r2_calibration(
 
     return {
         "snapshot_id": snapshot_id,
-        "project": "ibm_quantum",
+        "project": "hardware",
         "backend": backend,
         "timestamp": timestamp,
         "t1_times": t1_times,
@@ -187,8 +187,8 @@ def generate_heron_r2_calibration(
         "connectivity": connectivity,
         "notes": (
             f"Synthetically generated Heron r2 calibration fixture for {backend}. "
-            f"Based on published IBM Quantum Heron r2 characterization (2026). "
-            f"Per-qubit T1/T2 data not publicly available without IBM Quantum auth; "
+            f"Based on published 156-qubit heavy-hex characterization (2026). "
+            f"Per-qubit T1/T2 data not publicly available without hardware API auth; "
             f"generated using log-normal models (T1 median=100µs, T2 median=200µs). "
             f"Replace with real calibration data when available."
         ),
@@ -220,14 +220,14 @@ def write_calibration_fixture(
     # Write provenance sidecar
     provenance = {
         "source_artifact_id": data["snapshot_id"],
-        "source_project": "ibm_quantum",
+        "source_project": "hardware",
         "source_path": str(fixture_path),
         "transform_chain": [
             {
                 "step": "generate_synthetic",
                 "description": (
                     "Generated realistic Heron r2 per-qubit T1/T2 data "
-                    "using log-normal models based on published IBM characterization"
+                    "using log-normal models based on published hardware characterization"
                 ),
                 "inputs": ["heron_r2_median_T1_100us", "heron_r2_median_T2_200us"],
                 "outputs": [data["snapshot_id"]],
@@ -241,7 +241,7 @@ def write_calibration_fixture(
             "qubit_count=156",
         ],
         "notes": (
-            "Synthetic fixture — replace with real IBM Quantum calibration data "
+            "Synthetic fixture: replace with real hardware calibration data "
             "when available. Generated to support measured-tier validation."
         ),
     }
@@ -280,7 +280,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Heron r2 calibration fixtures")
     parser.add_argument(
         "--backend",
-        choices=["kingston", "fez"],
+        choices=["hardware_a", "hardware_b"],
         default=None,
         help="Backend to generate (default: both)",
     )
@@ -295,16 +295,16 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    backends = ["kingston", "fez"] if args.backend is None else [args.backend]
+    backends = ["hardware_a", "hardware_b"] if args.backend is None else [args.backend]
 
     # Timestamps matching the existing snapshots
     timestamps = {
-        "kingston": "2026-04-23T00:00:00Z",
-        "fez": "2026-03-05T00:00:00Z",
+        "hardware_a": "2026-04-23T00:00:00Z",
+        "hardware_b": "2026-03-05T00:00:00Z",
     }
 
     for backend in backends:
-        full_backend = f"ibm_{backend}"
+        full_backend = backend
         fixture_path = write_calibration_fixture(
             backend=full_backend,
             timestamp=timestamps[backend],

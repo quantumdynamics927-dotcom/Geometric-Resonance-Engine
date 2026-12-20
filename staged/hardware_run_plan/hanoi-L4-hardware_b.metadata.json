@@ -2,11 +2,11 @@
   "submission_stub": true,
   "route": "hanoi",
   "level": 4,
-  "target_backend": "ibm_kingston",
+  "target_backend": "hardware_b",
   "planned_shots": 8192,
   "hypothesis_tag": "sierpinski_depth_invariant",
   "circuit_family": "fractal_walk",
-  "calibration_snapshot_id": "cal-ibm-kingston-20260423",
+  "calibration_snapshot_id": "cal-hardware-b-20260305",
   "compiler_metadata": {
     "route": "hanoi",
     "level": 4,
@@ -23,7 +23,7 @@
     "emit_timestamp": "2026-07-16T21:01:02.966557Z"
   },
   "manual_submission_fields": {
-    "backend": "ibm_kingston",
+    "backend": "hardware_b",
     "shots": 8192,
     "job_tags": [
       "route:hanoi",
@@ -34,5 +34,5 @@
   },
   "expected_lambda2": 0.4352608761041392,
   "expected_attractor": "oscillating_oscillating_none",
-  "notes": "Submit via: ibm quantum job submit hanoi-L4-ibm_kingston.qasm --backend ibm_kingston --shots 8192\nAfter execution, import via: python scripts/import_new_ibm_jobs.py --source staged_hardware\nExpected spectral gap: 0.435261 (structurally distinct from ifs~0.034)"
+  "notes": "Submit via: local qiskit submit hanoi-L4-hardware_b.qasm --backend hardware_b --shots 8192\nAfter execution, import via: python scripts/import_hardware_jobs.py --source staged_hardware\nExpected spectral gap: 0.435261 (structurally distinct from ifs~0.034)"
 }

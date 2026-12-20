@@ -417,22 +417,22 @@ Rule90's extreme sparsity (23 isolated nodes) is intentional — the CA route on
 
 ## Corpus Import Pipeline
 
-### Importing IBM Quantum Jobs
+### Importing hardware jobs
 
-New hardware runs are imported via `scripts/import_new_ibm_jobs.py`. The script supports five source directories and should be run in recommended risk order:
+New hardware runs are imported via `scripts/import_hardware_jobs.py`. The script supports five source directories and should be run in recommended risk order:
 
 ```bash
-# 1. Jobs/ (235 IBM sampler jobs — ibm_fez, ibm_torino, ibm_marrakesh)
-python scripts/import_new_ibm_jobs.py --source jobs
+# 1. Jobs/ (235 sampler jobs on hardware_a, hardware_b, hardware_c)
+python scripts/import_hardware_jobs.py --source jobs
 
-# 2. docasne/ (8 sampler jobs — ibm_marrakesh)
-python scripts/import_new_ibm_jobs.py --source docasne
+# 2. docasne/ (8 sampler jobs on hardware_c)
+python scripts/import_hardware_jobs.py --source docasne
 
 # 3. consolidated/ (149 properly-serialized jobs)
-python scripts/import_new_ibm_jobs.py --source consolidated
+python scripts/import_hardware_jobs.py --source consolidated
 
 # 4. Broken-backend consolidated (43 jobs with bound-method serialization)
-python scripts/import_new_ibm_jobs.py --source broken_consolidated
+python scripts/import_hardware_jobs.py --source broken_consolidated
 ```
 
 Artifacts are written to `imports/{project}/` as JSON files with full provenance sidecars.
@@ -491,8 +491,8 @@ A systematic survey of all available raw source directories was conducted to ide
 
 | Source | pascal_mod2 | hanoi | rule90 | Notes |
 |--------|-------------|-------|--------|-------|
-| Jobs/ | 0 | 0 | 0 | 235 IBM sampler jobs; qubit counts dominated by 5q (75 jobs) |
-| docasne/ | 0 | 0 | 0 | 4 sampler jobs (ibm_marrakesh) |
+| Jobs/ | 0 | 0 | 0 | 235 sampler jobs; qubit counts dominated by 5q (75 jobs) |
+| docasne/ | 0 | 0 | 0 | 4 sampler jobs (hardware_c) |
 | consolidated/ | 0 | 0 | 0 | 193 files; heterogeneous (consciousness experiments, DNA analysis, mitigation results) — no fractal circuit jobs |
 | ./data/ | — | — | — | Parent directory only; no additional subdirectories |
 
@@ -523,7 +523,7 @@ The finding is methodologically consistent with the benchmark separability analy
 
 ### Sacred Score (1/φ) Validation Across Expanded Corpus
 
-The sacred 1/φ ≈ 0.618 invariant was originally established across 40+ hardware runs. With the expanded corpus (57 sierpinski experiments), the invariant remains empirically robust for the ifs route — the lambda2 distribution at ifs L4 (0.0338) is consistent with the compiler's contraction-index spectral gap, confirming the structural analog relationship between the ifs route's graph and actual IBM hardware circuits.
+The sacred 1/φ ≈ 0.618 invariant was originally established across 40+ hardware runs. With the expanded corpus (57 sierpinski experiments), the invariant remains empirically robust for the ifs route — the lambda2 distribution at ifs L4 (0.0338) is consistent with the compiler's contraction-index spectral gap, confirming the structural analog relationship between the ifs route's graph and actual hardware circuits.
 
 ---
 

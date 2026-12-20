@@ -55,7 +55,7 @@ def temp_imports_dir(tmp_path):
         "experiment_id": "test-run-001",
         "project": "test_project",
         "date": "2024-03-15",
-        "backend": "ibmq_qasm_simulator",
+        "backend": "aer_simulator",
         "hypothesis_tag": "sierpinski_depth_invariant",
         "circuit_family": "fractal_walk",
         "depth": 5,
@@ -93,7 +93,7 @@ def temp_imports_dir(tmp_path):
 experiment_id: sierpinski-level3-test
 project: test_project
 date: 2024-03-10
-backend: ibmq_qasm_simulator
+backend: aer_simulator
 recursion_level: 3
 route: ifs
 depth: 3
@@ -127,7 +127,7 @@ hausdorff_dimension: 1.585
         "experiment_id": "sierpinski-level3-test",
         "project": "test_project",
         "date": "2024-03-10",
-        "backend": "ibmq_qasm_simulator",
+        "backend": "aer_simulator",
         "recursion_level": 3,
         "route": "ifs",
         "depth": 3,
@@ -147,7 +147,7 @@ hausdorff_dimension: 1.585
         "experiment_id": "sierpinski-level4-test",
         "project": "test_project",
         "date": "2024-04-01",
-        "backend": "ibmq_qasm_simulator",
+        "backend": "aer_simulator",
         "recursion_level": 4,
         "route": "pascal",
         "depth": 4,
@@ -164,7 +164,7 @@ hausdorff_dimension: 1.585
     # Calibration JSON
     cal_data = {
         "snapshot_id": "cal-test-001",
-        "backend": "ibmq_qasm_simulator",
+        "backend": "aer_simulator",
         "timestamp": "2024-03-01T10:00:00Z",
         "t1_times": {"0": 95.3, "1": 87.2, "2": 91.1},
         "t2_times": {"0": 150.1, "1": 142.8, "2": 148.5},
@@ -218,7 +218,7 @@ class TestSchemaValidation:
         run = corpus.hardware_runs.get("test-run-001")
         assert isinstance(run, HardwareRunRecord)
         assert run.metadata.experiment_id == "test-run-001"
-        assert run.backend == "ibmq_qasm_simulator"
+        assert run.backend == "aer_simulator"
         assert run.qubit_count == 33
         assert run.depth == 5
         assert run.shots == 1024
@@ -246,7 +246,7 @@ class TestSchemaValidation:
         cal = corpus.calibrations.get("cal-test-001")
         assert cal is not None
         assert isinstance(cal, CalibrationSnapshot)
-        assert cal.backend == "ibmq_qasm_simulator"
+        assert cal.backend == "aer_simulator"
         assert cal.t1_times.get("0") == 95.3
         assert cal.t2_times.get("1") == 142.8
 
@@ -333,7 +333,7 @@ class TestDeterministicNormalization:
         data = {
             "experiment_id": "det-001",
             "project": "test",
-            "backend": "ibmq_qasm_simulator",
+            "backend": "aer_simulator",
             "depth": 5,
             "shots": 1024,
             "fidelity": 0.891,
@@ -438,7 +438,7 @@ class TestModuleLevelAPI:
             corpus=corpus,
             graph_nodes=33,
             depth=5,
-            backend="ibmq_qasm_simulator",
+            backend="aer_simulator",
             fidelity=0.891,
         )
         assert isinstance(comparison, linkage.GeneratedComparison)

@@ -1,6 +1,6 @@
 [project]
 name = "geometric-resonance-engine"
-version = "0.2.4"
+version = "0.2.5"
 description = "Hybrid classical+quantum platform centered on fractal geometry as information architecture"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -24,7 +24,6 @@ dependencies = [
     "numpy>=1.26",
     "scipy>=1.11",
     "qiskit>=1.0",
-    "qiskit-ibm-provider>=0.7",
     "matplotlib>=3.8",
     "plotly>=5.18",
     "pydantic>=2.5",

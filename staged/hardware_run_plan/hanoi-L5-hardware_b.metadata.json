@@ -2,11 +2,11 @@
   "submission_stub": true,
   "route": "hanoi",
   "level": 5,
-  "target_backend": "ibm_fez",
+  "target_backend": "hardware_b",
   "planned_shots": 8192,
   "hypothesis_tag": "sierpinski_depth_invariant",
   "circuit_family": "fractal_walk",
-  "calibration_snapshot_id": "cal-ibm-fez-20260305",
+  "calibration_snapshot_id": "cal-hardware-b-20260305",
   "compiler_metadata": {
     "route": "hanoi",
     "level": 5,
@@ -23,7 +23,7 @@
     "emit_timestamp": "2026-07-16T21:01:03.317564Z"
   },
   "manual_submission_fields": {
-    "backend": "ibm_fez",
+    "backend": "hardware_b",
     "shots": 8192,
     "job_tags": [
       "route:hanoi",
@@ -34,5 +34,5 @@
   },
   "expected_lambda2": 0.2755026456859896,
   "expected_attractor": "oscillating_oscillating_none",
-  "notes": "Submit via: ibm quantum job submit hanoi-L5-ibm_fez.qasm --backend ibm_fez --shots 8192\nAfter execution, import via: python scripts/import_new_ibm_jobs.py --source staged_hardware"
+  "notes": "Submit via: local qiskit submit hanoi-L5-hardware_b.qasm --backend hardware_b --shots 8192\nAfter execution, import via: python scripts/import_hardware_jobs.py --source staged_hardware"
 }

@@ -71,20 +71,21 @@ class ValidationTier(Enum):
 
 
 class BackendGeneration(Enum):
-    """IBM Quantum hardware generation / series.
+    """Hardware generation / series for corpus records.
 
-    Eagle:     65-qubit H1-series (2021)
-    Heron:     100+ qubit Fez/Kingston (2023-2026)
-    Falcon:    27-qubit Casablanca-era (2020-2021)
-    Eagle_r3:  127+ qubit IBM Quantum System One (2023)
-    Simulator: QASM and Aer simulators
-    Unknown:   Cannot be determined from available data
+    Hardware27:   27-qubit class devices
+    Hardware65:   65-qubit class devices
+    Hardware100:  100+ qubit class devices
+    Hardware127:  127+ qubit class devices
+    Quera:        Neutral-atom backends
+    Simulator:    QASM and Aer simulators
+    Unknown:      Cannot be determined from available data
     """
-    IBM_EAGLE = "ibm_eagle"
-    IBM_HERRON = "ibm_herron"
-    IBM_FALCON = "ibm_falcon"
-    IBM_EAGLE_R3 = "ibm_eagle_r3"
-    IBM_QUERA = "ibm_quera"
+    HARDWARE_27 = "hardware_27"
+    HARDWARE_65 = "hardware_65"
+    HARDWARE_100 = "hardware_100"
+    HARDWARE_127 = "hardware_127"
+    QUERA = "quera"
     SIMULATOR = "simulator"
     UNKNOWN = "unknown"
 
@@ -103,14 +104,11 @@ class CalibrationCompleteness(Enum):
 
 class BackendName(Enum):
     """Known quantum hardware backend identifiers."""
-    IBM_QASM_SIMULATOR = "ibmq_qasm_simulator"
-    IBM_PERTH = "ibmq_perth"
-    IBM_KANKAN = "ibmq_kankan"
-    IBM_GUADALUPE = "ibmq_guadalupe"
-    IBM_MANILA = "ibmq_manila"
-    IBM_LIMA = "ibmq_lima"
-    IBM_QUERA = "quera_ae"
+    QASM_SIMULATOR = "qasm_simulator"
     LOCAL_AER = "aer_simulator"
+    LOCAL_STATEVECTOR = "local_statevector"
+    HARDWARE = "hardware"
+    QUERA = "quera_ae"
     OTHER = "other"
 
 
@@ -149,9 +147,9 @@ class ExperimentMetadata:
 class HardwareRunRecord:
     """Record of a single execution on quantum hardware or simulator.
 
-    This is the primary record type for IBM Quantum, QuEra, and local
-    Aer simulator runs. It normalizes results from diverse backends into
-    a consistent schema.
+    This is the primary record type for hardware and local Aer simulator
+    runs. It normalizes results from diverse backends into a consistent
+    schema.
 
     Attributes:
         metadata: ExperimentMetadata for this run.

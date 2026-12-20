@@ -27,7 +27,7 @@ print(list_projects(corpus))
 # → ['qsg', 'sierpinski', 'calibration']
 
 # Query hardware runs
-runs = query_runs(depth=5, backend="ibmq_qasm_simulator")
+runs = query_runs(depth=5, backend="aer_simulator")
 ```
 
 ## Query Functions
@@ -43,7 +43,7 @@ from gre.research.schemas import ExperimentTag
 # Filter by multiple criteria
 runs = query_runs(
     depth=5,
-    backend="ibmq_qasm_simulator",
+    backend="aer_simulator",
     project="sierpinski",
     hypothesis_tag=ExperimentTag.FIXED_POINT_1_OVER_PHI,
     min_fidelity=0.85,
@@ -77,7 +77,7 @@ comparison = compare_to_generated(
     corpus=corpus,
     graph_nodes=33,
     depth=3,
-    backend="ibmq_qasm_simulator",
+    backend="aer_simulator",
     fidelity=0.891,
     phi_deviation=0.0015,
 )

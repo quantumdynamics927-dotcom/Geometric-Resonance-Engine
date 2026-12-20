@@ -71,7 +71,7 @@ def compare_compilation_to_corpus(
         comparison = corpus.compare_generated_to_history(
             graph_nodes=graph_nodes,
             depth=walk_steps,
-            backend="ibmq_qasm_simulator",
+            backend="aer_simulator",
             tolerance=tolerance,
         )
     except Exception:
