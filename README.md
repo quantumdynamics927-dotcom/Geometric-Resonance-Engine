@@ -89,9 +89,4 @@ New code should use `gre.simulation.arc_walk`.
 
 ## License
 
-From version 0.3.0 the project is licensed under **AGPL-3.0-only**.
-
-A separate commercial license is available only for closed-source or
-SaaS use that cannot comply with the AGPL. For research, open-source, and
-AGPL-compatible use, the AGPL terms apply. Contact the maintainers through
-the repository Issues page for commercial licensing.
+AGPL-3.0-only, with an optional commercial license described in `LICENSING.md`.
