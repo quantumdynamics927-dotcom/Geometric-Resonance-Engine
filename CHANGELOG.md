@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+
+- `gre.benchmark.phase4_ctqw_vs_dtqw`: preregistered CTQW vs DTQW comparison
+  on the corrected Sierpinski IFS graphs (L2-L5), with 30 degree-matched
+  connected configuration-model nulls per level, cycle controls, exact
+  Cesàro limits, finite-window convergence checks, BH-FDR, and bootstrap CIs.
+- `tests/test_phase4_ctqw_vs_dtqw.py`.
+
+### Results
+
+- Cesàro `R_5_2 = I(L5)/I(L2)`: CTQW-`L_norm` 0.3912 (null mean 0.0347);
+  CTQW-`L = D - A` 0.4921 (0.0320); DTQW-Hadamard 0.1510 (0.0376).
+- `p_BH_FDR = 0.0323` for both primary contrasts; verdict
+  `supported_geometry`.
+- The finite-window `[2*diam, 10*diam]` check is `inconclusive`:
+  DTQW-Hadamard at L5 (`N=366`, `2|E|=1458`, `diam=32`, `10*diam=320`) does
+  not reach the preregistered 2 % threshold (~25 % window-averaged total
+  variation); CTQW-`L_norm` is marginal at ~3.7 %.
+
+### Changed
+
+- Version bumped to 0.4.0.
+
 ## 0.3.0
 
 ### Breaking changes

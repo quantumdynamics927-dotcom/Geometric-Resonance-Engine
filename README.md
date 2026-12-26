@@ -34,7 +34,7 @@ pipeline.
 ## Install
 
 ```bash
-python -m pip install -e ".[dev]"
+pip install geometric-resonance-engine
 ```
 
 Requires Python 3.10+, NumPy, SciPy, Pydantic, Plotly, and (for optional
@@ -62,9 +62,10 @@ print("chi_bar_norm:", descriptor["chi_bar_norm"])
 ## Experiments
 
 ```bash
-python3.12 -m gre.benchmark.phase1
-python3.12 -m gre.benchmark.phase2_audit
-python3.12 -m gre.benchmark.phase3_peierls_multifractal
+python -m gre.benchmark.phase1
+python -m gre.benchmark.phase2_audit
+python -m gre.benchmark.phase3_peierls_multifractal
+python -m gre.benchmark.phase4_ctqw_vs_dtqw
 ```
 
 Outputs are written to `out/`:
@@ -72,9 +73,41 @@ Outputs are written to `out/`:
 - `gre_phase1_results.json` and `gre_phase1_report.html`
 - `gre_phase2_audit_results.json` and `gre_phase2_audit_report.html`
 - `gre_phase3_peierls_multifractal.json` and `gre_phase3_report.html`
+- `phase4_ctqw_vs_dtqw.json`
 
 All runners use seed 42, report `execution: "classical_simulation"` and
 `hardware_device: "none"`, and keep the experiment verdicts in the JSON.
+
+| Phase | Experiment | Verdict |
+| --- | --- | --- |
+| 1 | spectral decimation / ENAQT | decimation supported; ENAQT refuted |
+| 2 | a-priori spectral audit | inconclusive |
+| 3 | Peierls / IFS multifractality | Peierls refuted; multifractality inconclusive/refuted |
+| 4 | CTQW vs DTQW Cesàro | `supported_geometry` (finite-window check inconclusive) |
+
+Corrected IFS Sierpiński node counts for `L2–L6`: **15 / 42 / 123 / 366 /
+1095**.
+
+### Phase 4 — CTQW vs DTQW
+
+Cesàro-limit ratio `R_5_2 = I(L5)/I(L2)` on the corrected IFS gasket, with
+30 degree-matched connected null graphs per level:
+
+| model | `R_5_2` Sierpiński | null mean |
+| --- | ---: | ---: |
+| CTQW, `L_norm` | 0.3912 | 0.0347 |
+| CTQW, `L = D - A` | 0.4921 | 0.0320 |
+| DTQW, Hadamard | 0.1510 | 0.0376 |
+
+`p_BH_FDR = 0.0323` for both primary contrasts; the cycle margin
+(`R_5_2 > 1.5 R_cycle`) and the `tol = 1e-9/1e-11` stability check pass.
+Verdict: `supported_geometry`.
+
+The finite-window convergence check on `[2*diam, 10*diam]` is
+`inconclusive`: for DTQW-Hadamard at L5 (`N=366`, `2|E|=1458`, `diam=32`,
+`10*diam=320`) the window ends below the spectral/Heisenberg time and the
+window-averaged total-variation distance to Cesàro is about 25 %, above the
+preregistered 2 %. CTQW-`L_norm` is marginal at about 3.7 %.
 
 ## Experimental status
 
