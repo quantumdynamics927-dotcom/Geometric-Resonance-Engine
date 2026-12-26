@@ -1,0 +1,15 @@
+{
+  "total": 18,
+  "successful": 18,
+  "failed": 0,
+  "coined_s2s3_by_angle": {
+    "golden": 7.7449594275836136,
+    "silver": 7.7449594275836136,
+    "bronze": 7.7449594275836136
+  },
+  "coined_s2s3_std_by_angle": {
+    "golden": 9.726787237863775,
+    "silver": 9.726787237863775,
+    "bronze": 9.726787237863775
+  }
+}
