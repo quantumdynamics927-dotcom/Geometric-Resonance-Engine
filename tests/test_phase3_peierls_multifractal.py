@@ -182,7 +182,7 @@ class TestVersion030:
     def test_package_version_and_license(self):
         import gre
 
-        assert gre.__version__ == "0.4.0"
+        assert gre.__version__ == "0.5.0"
         text = (
             Path(__file__).resolve().parents[1] / "pyproject.toml"
         ).read_text()

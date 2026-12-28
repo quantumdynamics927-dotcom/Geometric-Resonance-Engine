@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.5.0 (2026-12-28)
+
+### Added
+
+- `gre.benchmark.phase5_fractal_modes`: preregistered CT-Lnorm spectral-mode
+  comparison on the acyclic Vicsek `f = 3` tree (`N = 16, 64, 256`), the
+  corrected Sierpinski IFS gasket (`N = 15, 42, 123, 366`) and the open
+  square lattice (`N = 16, 64, 256`). Vicsek nulls use exact, rejection-free
+  degree-matched Prüfer trees; Sierpiński nulls use the connected
+  configuration model. Includes infinitesimal degeneracy breaking
+  (`eps = 1e-7`, `K = 5` seeds), `Delta_min`/splitting gates, BH-FDR over
+  the two primary tests, an independent CT-Lcomb block and an exact
+  finite-time `T_5%` block.
+- `tests/test_phase5_fractal_modes.py`.
+
+### Results
+
+- Gate passes at `eps = 1e-7` for every family and null.
+- Vicsek vs Prüfer: `R = 0.3106`, `p = 0.645` (`q = 0.645`).
+- Sierpiński vs configuration model: `R = 0.1991`, `p = 0.0323`
+  (`q = 0.0645`).
+- `alpha_Vicsek = -0.4218`, `alpha_Sierpinski = -0.4985`,
+  `alpha_grid = -1.0548`; the preregistered order holds.
+- Verdict: `sierpinski_specific` (Sierpiński significant, Vicsek not
+  distinguishable from its degree-matched trees).
+- Block B `T_5%` scales sublinearly in `1/Delta_min` (log-log slope 0.41,
+  `r^2 = 0.85`); reported as a diagnostic, not part of the verdict.
+
 ## 0.4.0
 
 ### Added
