@@ -70,11 +70,18 @@ jobs:
       - name: Check distribution metadata
         run: python -m twine check dist/*
 
+      - name: Smoke test wheel
+        run: |
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/python -m pip install dist/*.whl
+          cd /tmp && /tmp/smoke/bin/python -c "import math,numpy as np,gre; H=np.array([[0.,1.,0.],[1.,0.,1.],[0.,1.,0.]]); w,v=np.linalg.eigh(H); I,_=gre.metric_I_time_window(w,v,sigma=1e-2); assert math.isfinite(I); print('I',I)"
+
       - name: Upload distribution
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
 
   publish:
     name: Publish to PyPI
