@@ -29,6 +29,24 @@ def cycle_hamiltonian(
     return hamiltonian
 
 
+def triangle_hamiltonian(
+    phase: float = np.pi / 2,
+    sigma: float = 0.03,
+    seed: int = 7,
+) -> np.ndarray:
+    n = 3
+    adjacency = np.zeros((n, n), dtype=complex)
+    for i in range(n):
+        j = (i + 1) % n
+        adjacency[i, j] = np.exp(1j * phase)
+        adjacency[j, i] = np.exp(-1j * phase)
+    degree = np.abs(adjacency).sum(axis=1)
+    inv = 1.0 / np.sqrt(degree)
+    laplacian = np.eye(n, dtype=complex) - (inv[:, None] * adjacency) * inv[None, :]
+    eta = np.random.default_rng(seed).uniform(-1.0, 1.0, size=n)
+    return 0.5 * (laplacian + laplacian.conj().T) + sigma * np.diag(eta)
+
+
 def eigh_sorted(hamiltonian: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     eigenvalues, eigenvectors = np.linalg.eigh(hamiltonian)
     order = np.argsort(eigenvalues)
@@ -90,39 +108,48 @@ def test_exact_kernel_matches_direct_time_average():
     assert exact >= 1.0 / eigenvectors.shape[0] - 1e-9
 
 
-def test_peierls_phase_exact_versus_direct_and_asymmetry():
-    hamiltonian = cycle_hamiltonian(phase=0.4)
+def test_peierls_triangle_exact_versus_direct_both_senses_and_asymmetry():
+    hamiltonian = triangle_hamiltonian(phase=np.pi / 2, sigma=0.03)
     eigenvalues, eigenvectors = eigh_sorted(hamiltonian)
-    sigma = 1e-2
-    t1, t2 = 1e4, 1e5
+    sigma = 0.03
+    t1, t2 = 0.0, 5.0
+    n_times = 20000
 
-    exact, info_exact = time_window.metric_I_time_window(
-        eigenvalues, eigenvectors, sigma=sigma, t1=t1, t2=t2, method="exact"
-    )
-    direct, info_direct = time_window.metric_I_time_window(
-        eigenvalues,
-        eigenvectors,
-        sigma=sigma,
-        t1=t1,
-        t2=t2,
-        method="direct",
-        n_times=2000,
-        seed=11,
-    )
-    assert info_exact["method"] == "exact"
-    assert abs(exact - direct) <= 3.0 * info_direct["standard_error"]
-
-    # La media temporal exacta es real y simétrica: con W simétrica,
-    # Pbar_ji = Re conj(S_ij) = Pbar_ij.  La asimetría de Peierls aparece en
-    # la probabilidad instantánea |U_ij(t)|^2, no en su promedio uniforme.
-    t = 3.0
-    instant = np.abs((eigenvectors * np.exp(-1j * eigenvalues * t)) @ eigenvectors.conj().T) ** 2
-    assert np.max(np.abs(instant - instant.T)) > 1e-6
-
-    pbar, _ = time_window.pbar_time_window(
+    pbar, info_exact = time_window.pbar_time_window(
         eigenvalues, eigenvectors, t1=t1, t2=t2, method="exact"
     )
-    assert np.max(np.abs(pbar - pbar.T)) < 1e-10
+    assert info_exact["method"] == "exact"
+
+    rng = np.random.default_rng(3)
+    times = rng.uniform(t1, t2, size=n_times)
+    samples = np.empty((n_times, 3, 3), dtype=float)
+    for index, t in enumerate(times):
+        unitary = (eigenvectors * np.exp(-1j * eigenvalues * t)) @ eigenvectors.conj().T
+        samples[index] = np.abs(unitary) ** 2
+    direct = samples.mean(axis=0)
+    standard_error = samples.std(axis=0, ddof=1) / np.sqrt(n_times)
+    difference = samples - samples.transpose(0, 2, 1)
+    asymmetry_error = difference.std(axis=0, ddof=1) / np.sqrt(n_times)
+
+    # Elemento a elemento, en los dos sentidos.
+    assert np.all(np.abs(pbar - direct) <= 4.0 * standard_error + 1e-12)
+    assert np.all(np.abs(pbar.T - direct.T) <= 4.0 * standard_error.T + 1e-12)
+
+    asymmetry = np.abs(pbar - pbar.T)
+    index = np.unravel_index(np.argmax(asymmetry), asymmetry.shape)
+    assert asymmetry[index] > 10.0 * asymmetry_error[index]
+
+    # Reciprocidad: Pbar_ji en [T1,T2] = Pbar_ij en [-T2,-T1].
+    reversed_window, _ = time_window.pbar_time_window(
+        eigenvalues, eigenvectors, t1=-t2, t2=-t1, method="exact"
+    )
+    assert np.allclose(reversed_window.T, pbar, atol=1e-12)
+
+    # Ventana larga: la asimetría se desvanece, pero no es exactamente cero.
+    long_window, _ = time_window.pbar_time_window(
+        eigenvalues, eigenvectors, t1=100.0 / sigma, t2=1000.0 / sigma, method="exact"
+    )
+    assert np.max(np.abs(long_window - long_window.T)) < 1e-4
 
 
 def test_gap_warning_from_metric_inf():

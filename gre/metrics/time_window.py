@@ -16,9 +16,11 @@ and the scalar
 
     I(T1, T2) = ||Pbar||_F^2 / n = (1/n) sum_{ij} Pbar_ij^2.
 
-The kernel and ``Pbar`` are complex-safe: for a Peierls phase
-``Pbar_ij != Pbar_ji`` and no symmetrisation is applied.  For real
-eigenvectors the result coincides with the earlier real implementation.
+The kernel is the full complex ``w(D)``.  For a complex Hermitian ``H`` and a
+finite window ``Pbar_ij != Pbar_ji`` in general; the average is symmetric only
+in the infinite-time limit or when the eigenvectors are real.  No
+symmetrisation is applied.  For real eigenvectors the result coincides with
+the earlier real implementation.
 
 No eigenvalues are grouped and no tolerance is used.  ``sigma`` is a required
 argument (a missing or non-positive value raises ``ValueError``); the default
@@ -62,18 +64,24 @@ def _validate_sigma(sigma: float | None) -> None:
 
 
 def window_kernel(energies: np.ndarray, t1: float, t2: float) -> np.ndarray:
-    """Symmetric real kernel ``Re w(E_k - E_l)`` for the window ``[t1, t2]``."""
+    """Full complex kernel ``w(D) = exp(-i D tau) sinc(D Delta / 2)``.
+
+    ``tau = (t1 + t2) / 2`` and ``Delta = t2 - t1``; ``np.sinc`` uses
+    ``sin(pi x)/(pi x)``.  ``w(0) = 1`` and ``w(-D) = conj(w(D))``.  Its real
+    part is the symmetric kernel used for real eigenvectors; the imaginary
+    part is needed when the eigenvectors are complex.
+    """
     if t2 <= t1:
         raise ValueError("the window must satisfy t2 > t1")
     energies = np.asarray(energies, dtype=float)
     delta = float(t2 - t1)
     tau = 0.5 * float(t1 + t2)
     diff = energies[:, None] - energies[None, :]
-    return np.cos(diff * tau) * np.sinc(diff * delta / (2.0 * np.pi))
+    return np.exp(-1j * diff * tau) * np.sinc(diff * delta / (2.0 * np.pi))
 
 
 def _exact_pbar(vectors: np.ndarray, kernel: np.ndarray) -> np.ndarray:
-    """Exact ``Pbar``; complex-safe and not symmetrised."""
+    """Exact ``Pbar``; complex-safe, uses the full complex kernel and is not symmetrised."""
     n = vectors.shape[0]
     if np.iscomplexobj(vectors):
         pbar = np.empty((n, n), dtype=float)
@@ -83,17 +91,19 @@ def _exact_pbar(vectors: np.ndarray, kernel: np.ndarray) -> np.ndarray:
             stop = min(start + chunk, n)
             # A[a, j, k] = v_k(i_a) conj(v_k(j))
             block = vectors[start:stop, None, :] * conjugate[None, :, :]
-            product = np.matmul(np.conj(block), kernel)
+            # Pbar_ij = Re sum_kl w_kl A[j,k] conj(A[j,l])
+            product = np.matmul(np.conj(block), kernel.T)
             pbar[start:stop] = np.real(np.sum(block * product, axis=2))
         return pbar
 
     pbar = np.empty((n, n), dtype=float)
     chunk = max(1, int(4_000_000 // max(n * n, 1)))
+    real_kernel = np.real(kernel)
     for start in range(0, n, chunk):
         stop = min(start + chunk, n)
         # B[a, j, k] = v_k(i_a) v_k(j)
         block = vectors[None, :, :] * vectors[start:stop, None, :]
-        product = np.matmul(block, kernel)
+        product = np.matmul(block, real_kernel)
         pbar[start:stop] = np.sum(block * product, axis=2)
     return pbar
 

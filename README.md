@@ -105,8 +105,10 @@ I       = ||Pbar||_F^2 / N
 
 `sigma` is a required argument (a missing or non-positive value raises
 `ValueError`); the default window is `[100/sigma, 1000/sigma]`. Eigenvalues
-are not grouped and no tolerance is used. The kernel is complex-safe for a
-Hermitian `H` and `Pbar` is not symmetrised. For large `N` the exact kernel
+are not grouped and no tolerance is used. The kernel is the full complex
+`w(D)` and `Pbar` is not symmetrised: for a complex `H` at a finite window
+`Pbar_ij != Pbar_ji`, and symmetry holds only at infinite time or for real
+eigenvectors. For large `N` the exact kernel
 is `O(N^4)`; `method="direct"` uses 2000 uniform times and reports its
 standard error. `metric_I_inf` returns `(I_inf, min_gap)` and warns when the
 gap is below `1e-11`.
@@ -122,24 +124,27 @@ alongside, and the smallest adjacent level gap.
 | Family | N | Sigma | Disorder | Window | Method | Seeds | Ratio median [CI95] | Infinite limit [CI95] | Min gap |
 | --- | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | ---: |
 | gasket2d L5 | 366 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 5.94 [5.84, 6.20] | 5.96 [5.82, 6.20] | 1.04e-11 |
-| tetra3d L4 | 514 | 1e-6 | diagonal | [1e8, 1e9] | exact (sparse) | 20 | 8.66 [8.55, 8.90] | 8.57 [8.43, 8.78] | 6.69e-12 |
-| K4 tree | 514 | 1e-6 | diagonal | [1e8, 1e9] | exact (sparse) | 20 | 63.31 [61.58, 63.69] | 61.98 [60.80, 62.71] | 8.52e-13 |
-| 8B chain s=1 twins | 496 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 11.49 [11.09, 11.78] | 11.50 [11.09, 11.81] | 3.74e-12 |
-| 8B chain s=1 mixed | 501 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 38.02 [37.92, 38.20] | 38.01 [37.92, 38.20] | 7.83e-12 |
+| tetra3d L4 | 514 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 8.66 [8.55, 8.90] | 8.57 [8.43, 8.78] (isolated warning) | 6.69e-12 |
+| K4 tree | 514 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 63.31 [61.58, 63.69] | unreliable (gap < 1e-11) | 8.52e-13 |
+| 8B chain s=1 twins | 496 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 11.49 [11.09, 11.78] | 11.50 [11.09, 11.81] (isolated warning) | 3.74e-12 |
+| 8B chain s=1 mixed | 501 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 38.02 [37.92, 38.20] | 38.01 [37.92, 38.20] (isolated warning) | 7.83e-12 |
 | 8B tree s=1 mixed | 501 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 37.92 [37.83, 38.29] | 37.92 [37.79, 38.30] | 1.36e-11 |
 | 8B tree s=3 twins | 497 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 5.35 [5.33, 5.37] | 5.35 [5.33, 5.37] | 1.03e-11 |
-| 8C random_mix N≈250 | 246 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 37.27 [36.66, 37.69] | 37.27 [36.67, 37.68] | 6.84e-12 |
-| 8C random_mix N≈1000 | 1005 | 1e-6 | diagonal | [1e8, 1e9] | exact (sparse) | 20 | 154.07 [153.32, 154.81] | 154.11 [153.21, 154.80] | 4.32e-13 |
-| 8C alternating N≈250 | 253 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 36.90 [36.78, 37.03] | 36.90 [36.78, 37.03] | 9.81e-12 |
-| 8C alternating N≈1000 | 997 | 1e-6 | diagonal | [1e8, 1e9] | exact (sparse) | 20 | 144.79 [144.73, 144.94] | 144.79 [144.72, 144.94] | 6.88e-13 |
+| 8C random_mix N≈250 | 246 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 37.27 [36.66, 37.69] | unreliable (gap < 1e-11) | 6.84e-12 |
+| 8C random_mix N≈1000 | 1005 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 154.07 [153.32, 154.81] | unreliable (gap < 1e-11) | 4.32e-13 |
+| 8C alternating N≈250 | 253 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 36.90 [36.78, 37.03] | unreliable (gap < 1e-11) | 9.81e-12 |
+| 8C alternating N≈1000 | 997 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 144.79 [144.73, 144.94] | unreliable (gap < 1e-11) | 6.88e-13 |
 | square grid 16×32 | 512 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 1.02 [1.02, 1.02] | 1.02 [1.02, 1.02] | 2.62e-06 |
 
-The medians are at least 4 for gasket, tetra and all four 8B variants, and
-the grid stays at 1.02. `metric_I_inf` raises a `RuntimeWarning` below a gap
-of `1e-11`; the smallest gap here is 4.32e-13 (8C random_mix N≈1000), so the
-infinite limit is marginal there while the declared window remains reliable.
-The verdict labels are `exact_symmetry_peak` for gasket/tetra and
-`small_separator_plateau` for the 8B/8C block networks.
+The sparse kernel truncates the pair sum at `|D| <= 200*pi/Delta`; on gasket
+366 and grid 512 its maximum element-wise relative error is 3.5e-4 and its
+maximum relative error in `I` is 3.0e-6. The medians are at least 4 for
+gasket, tetra and all four 8B variants, and the grid stays at 1.02.
+`metric_I_inf` raises a `RuntimeWarning` below a gap of `1e-11`: K4 and all
+8C variants are marked unreliable and their primary figure is the declared
+window; tetra and two 8B variants had isolated warnings only, and their
+median gaps exceed `1e-11`. The verdict labels are `exact_symmetry_peak` for
+gasket/tetra and `small_separator_plateau` for the 8B/8C block networks.
 
 ### Phase 4 — CTQW vs DTQW
 

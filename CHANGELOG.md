@@ -11,8 +11,11 @@
   raises `ValueError`) and the default window is `[100/sigma, 1000/sigma]`.
   Tolerance-based eigenvalue grouping is removed from the public path.
 - **Complex Hermitian support.** `metric_I` uses `0.5*(H + H.conj().T)` and
-  the exact kernel uses `a_k = v_k(i) conj(v_k(j))`; `Pbar` is not
-  symmetrised. Real input reproduces the previous real result.
+  the exact kernel is the full complex
+  `w(D) = exp(-i D tau) sinc(D Delta / 2)`; `Pbar` is not symmetrised.
+  For a complex `H` at a finite window `Pbar_ij != Pbar_ji`; symmetry holds
+  only at infinite time or for real eigenvectors. Real input reproduces the
+  previous real result to machine precision.
 - **Verdict labels changed.** `sierpinski_specific` is removed. The labels are
   now `exact_symmetry_peak` (peak tied to exact symmetry of the clean
   spectrum) and `small_separator_plateau` (plateau in block networks joined
@@ -34,7 +37,8 @@
 
 - Version bumped to 0.6.0.
 - README reports the 20-realization medians and 95% CIs by family, in the
-  declared window and in the infinite limit.
+  declared window and in the infinite limit, together with the sparse-kernel
+  truncation error (maximum relative error in `I` of 3.0e-6).
 
 ## 0.5.0 (2026-12-28)
 
