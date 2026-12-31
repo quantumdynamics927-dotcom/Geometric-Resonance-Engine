@@ -156,7 +156,7 @@ VERDICT_STATES = (
     "inconclusive",
     "symmetry_artifact",
     "supported_fractal_modes",
-    "sierpinski_specific",
+    "exact_symmetry_peak",
 )
 
 # Spectral dimensions reported alongside the families (not fitted).
@@ -470,6 +470,11 @@ def cesaro_pbar(
 
     ``p_bar = sum_k P_k o P_k`` (entrywise square) with ``P_k`` the spectral
     projector of the ``k``-th eigenspace (eigenvalues grouped at ``tol``).
+
+    Legacy estimator: retained only for the preregistered Phase-5 record.
+    The public metric since 0.6.0 is
+    :func:`gre.metrics.time_window.metric_I_time_window`, which uses no
+    eigenvalue grouping.
     """
     eigenvalues = np.asarray(eigenvalues, dtype=float)
     eigenvectors = np.asarray(eigenvectors, dtype=float)
@@ -803,8 +808,9 @@ def classify_phase5(
       its null (``p >= 0.05``).
     * ``("supported_fractal_modes", ...)`` -- both primary BH-FDR tests pass
       and ``alpha_Vicsek > alpha_Sierpinski > alpha_square_grid <= 0``.
-    * ``("sierpinski_specific", ...)`` -- Sierpinski passes ``p < 0.05`` but
-      Vicsek fails its BH test or the monotone alpha order fails.
+    * ``("exact_symmetry_peak", ...)`` -- Sierpinski passes ``p < 0.05`` but
+      Vicsek fails its BH test or the monotone alpha order fails; the peak is
+      attributed to the exact symmetry of the clean spectrum.
     """
     if gate_violations:
         return "inconclusive", "gate_violation"
@@ -819,7 +825,7 @@ def classify_phase5(
             "both_primary_significant_and_alpha_order",
         )
     if sierpinski_p < FDR_THRESHOLD:
-        return "sierpinski_specific", "vicsek_or_alpha_order_failed"
+        return "exact_symmetry_peak", "vicsek_or_alpha_order_failed"
     return "inconclusive", "unreachable"  # pragma: no cover
 
 

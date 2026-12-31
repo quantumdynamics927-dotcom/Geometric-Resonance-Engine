@@ -86,10 +86,65 @@ All runners use seed 42, report `execution: "classical_simulation"` and
 | 2 | a-priori spectral audit | inconclusive |
 | 3 | Peierls / IFS multifractality | Peierls refuted; multifractality inconclusive/refuted |
 | 4 | CTQW vs DTQW Cesàro | `supported_geometry` (finite-window check inconclusive) |
-| 5 | CTQW spectral modes on fractal vs degree-matched nulls | `sierpinski_specific` |
+| 5 | CTQW spectral modes vs degree-matched nulls | `exact_symmetry_peak` |
 
 Corrected IFS Sierpiński node counts for `L2–L6`: **15 / 42 / 123 / 366 /
 1095**.
+
+### Public metric (0.6.0)
+
+The public metric is `I(T1,T2)`, the exact uniform average of the CTQW
+transition probability over the declared window `[T1,T2]`:
+
+```
+a_k     = v_k(i) conj(v_k(j))
+Pbar_ij = Re sum_{k,l} w(E_k - E_l) a_k conj(a_l)
+w(D)    = (exp(-i D T2) - exp(-i D T1)) / (-i D (T2 - T1)),  w(0) = 1
+I       = ||Pbar||_F^2 / N
+```
+
+`sigma` is a required argument (a missing or non-positive value raises
+`ValueError`); the default window is `[100/sigma, 1000/sigma]`. Eigenvalues
+are not grouped and no tolerance is used. The kernel is the full complex
+`w(D)` and `Pbar` is not symmetrised: for a complex `H` at a finite window
+`Pbar_ij != Pbar_ji`, and symmetry holds only at infinite time or for real
+eigenvectors. For large `N` the exact kernel
+is `O(N^4)`; `method="direct"` uses 2000 uniform times and reports its
+standard error. `metric_I_inf` returns `(I_inf, min_gap)` and warns when the
+gap is below `1e-11`.
+
+Measured with 20 independent diagonal-disorder realizations (`sigma=1e-6`);
+each graph and its controls share the same `eta`. There are 99 controls for
+gasket/tetra/K4/grid and 8B, and 20 for 8C. The declared window is
+`[100/sigma, 1000/sigma] = [1e8, 1e9]`; the exact kernel is used for
+`N <= 512` and the validated sparse kernel for `N > 512`. The table gives the
+median of the 20 ratios with its 95 % bootstrap CI, the infinite limit
+alongside, and the smallest adjacent level gap.
+
+| Family | N | Sigma | Disorder | Window | Method | Seeds | Ratio median [CI95] | Infinite limit [CI95] | Min gap |
+| --- | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | ---: |
+| gasket2d L5 | 366 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 5.94 [5.84, 6.20] | 5.96 [5.82, 6.20] | 1.04e-11 |
+| tetra3d L4 | 514 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 8.66 [8.55, 8.90] | unreliable (gap < 1e-11) | 6.69e-12 |
+| K4 tree | 514 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 63.31 [61.58, 63.69] | unreliable (gap < 1e-11) | 8.52e-13 |
+| 8B chain s=1 twins | 496 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 11.49 [11.09, 11.78] | 11.50 [11.09, 11.81] (isolated warning) | 3.74e-12 |
+| 8B chain s=1 mixed | 501 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 38.02 [37.92, 38.20] | 38.01 [37.92, 38.20] (isolated warning) | 7.83e-12 |
+| 8B tree s=1 mixed | 501 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 37.92 [37.83, 38.29] | 37.92 [37.79, 38.30] | 1.36e-11 |
+| 8B tree s=3 twins | 497 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 5.35 [5.33, 5.37] | 5.35 [5.33, 5.37] | 1.03e-11 |
+| 8C random_mix N≈250 | 246 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 37.27 [36.66, 37.69] | unreliable (gap < 1e-11) | 6.84e-12 |
+| 8C random_mix N≈1000 | 1005 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 154.07 [153.32, 154.81] | unreliable (gap < 1e-11) | 4.32e-13 |
+| 8C alternating N≈250 | 253 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 36.90 [36.78, 37.03] | unreliable (gap < 1e-11) | 9.81e-12 |
+| 8C alternating N≈1000 | 997 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 144.79 [144.73, 144.94] | unreliable (gap < 1e-11) | 6.88e-13 |
+| square grid 16×32 | 512 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 1.02 [1.02, 1.02] | 1.02 [1.02, 1.02] | 2.62e-06 |
+
+The sparse kernel truncates the pair sum at `|D| <= 200*pi/Delta`; on gasket
+366 and grid 512 its maximum element-wise relative error is 3.5e-4 and its
+maximum relative error in `I` is 3.0e-6. The medians are at least 4 for
+gasket, tetra and all four 8B variants, and the grid stays at 1.02.
+`metric_I_inf` raises a `RuntimeWarning` below a gap of `1e-11`: tetra, K4
+and all 8C variants are marked unreliable and their primary figure is the
+declared window; two 8B variants had isolated warnings only, and their median
+gaps exceed `1e-11`. The verdict labels are `exact_symmetry_peak` for
+gasket/tetra and `small_separator_plateau` for the 8B/8C block networks.
 
 ### Phase 4 — CTQW vs DTQW
 
@@ -134,7 +189,7 @@ Sierpiński beats 30/30 nulls (p = 1/31 = 0.03226), but its q_BH over m = 2 is 0
 
 The monotone exponent order holds
 (`-0.4218 > -0.4985 > -1.0548 <= 0`), but the primary verdict is
-`sierpinski_specific`. The independent CT-Lcomb block and the exact
+`exact_symmetry_peak` (Phase-5 legacy classifier). The independent CT-Lcomb block and the exact
 finite-time `T_5%` scaling (slope `0.41`, `r^2 = 0.85`, sublinear in
 `1/Delta_min`) are in the JSON and do not enter the verdict.
 

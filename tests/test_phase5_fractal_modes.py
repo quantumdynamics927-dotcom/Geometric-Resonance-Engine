@@ -374,33 +374,33 @@ class TestVerdict:
         )
         assert verdict == "supported_fractal_modes"
 
-    def test_sierpinski_specific_when_vicsek_fails(self):
+    def test_exact_symmetry_peak_when_vicsek_fails(self):
         verdict, _ = phase5.classify_phase5(
             [], sierpinski_p=0.01, sierpinski_q=0.02, vicsek_q=0.6,
             alpha_order_ok=True,
         )
-        assert verdict == "sierpinski_specific"
+        assert verdict == "exact_symmetry_peak"
 
-    def test_sierpinski_specific_when_alpha_order_fails(self):
+    def test_exact_symmetry_peak_when_alpha_order_fails(self):
         verdict, _ = phase5.classify_phase5(
             [], sierpinski_p=0.01, sierpinski_q=0.02, vicsek_q=0.03,
             alpha_order_ok=False,
         )
-        assert verdict == "sierpinski_specific"
+        assert verdict == "exact_symmetry_peak"
 
-    def test_sierpinski_bh_failure_with_raw_significance_is_specific(self):
+    def test_exact_symmetry_peak_on_bh_failure_with_raw_significance(self):
         verdict, _ = phase5.classify_phase5(
             [], sierpinski_p=0.03, sierpinski_q=0.06, vicsek_q=0.6,
             alpha_order_ok=True,
         )
-        assert verdict == "sierpinski_specific"
+        assert verdict == "exact_symmetry_peak"
 
     def test_all_four_states_are_disjoint(self):
         assert set(phase5.VERDICT_STATES) == {
             "inconclusive",
             "symmetry_artifact",
             "supported_fractal_modes",
-            "sierpinski_specific",
+            "exact_symmetry_peak",
         }
 
 
