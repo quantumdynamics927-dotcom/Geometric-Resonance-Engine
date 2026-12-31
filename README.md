@@ -124,7 +124,7 @@ alongside, and the smallest adjacent level gap.
 | Family | N | Sigma | Disorder | Window | Method | Seeds | Ratio median [CI95] | Infinite limit [CI95] | Min gap |
 | --- | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | ---: |
 | gasket2d L5 | 366 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 5.94 [5.84, 6.20] | 5.96 [5.82, 6.20] | 1.04e-11 |
-| tetra3d L4 | 514 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 8.66 [8.55, 8.90] | 8.57 [8.43, 8.78] (isolated warning) | 6.69e-12 |
+| tetra3d L4 | 514 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 8.66 [8.55, 8.90] | unreliable (gap < 1e-11) | 6.69e-12 |
 | K4 tree | 514 | 1e-6 | diagonal | [1e8, 1e9] | sparse (rel 3.5e-4) | 20 | 63.31 [61.58, 63.69] | unreliable (gap < 1e-11) | 8.52e-13 |
 | 8B chain s=1 twins | 496 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 11.49 [11.09, 11.78] | 11.50 [11.09, 11.81] (isolated warning) | 3.74e-12 |
 | 8B chain s=1 mixed | 501 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 38.02 [37.92, 38.20] | 38.01 [37.92, 38.20] (isolated warning) | 7.83e-12 |
@@ -140,10 +140,10 @@ The sparse kernel truncates the pair sum at `|D| <= 200*pi/Delta`; on gasket
 366 and grid 512 its maximum element-wise relative error is 3.5e-4 and its
 maximum relative error in `I` is 3.0e-6. The medians are at least 4 for
 gasket, tetra and all four 8B variants, and the grid stays at 1.02.
-`metric_I_inf` raises a `RuntimeWarning` below a gap of `1e-11`: K4 and all
-8C variants are marked unreliable and their primary figure is the declared
-window; tetra and two 8B variants had isolated warnings only, and their
-median gaps exceed `1e-11`. The verdict labels are `exact_symmetry_peak` for
+`metric_I_inf` raises a `RuntimeWarning` below a gap of `1e-11`: tetra, K4
+and all 8C variants are marked unreliable and their primary figure is the
+declared window; two 8B variants had isolated warnings only, and their median
+gaps exceed `1e-11`. The verdict labels are `exact_symmetry_peak` for
 gasket/tetra and `small_separator_plateau` for the 8B/8C block networks.
 
 ### Phase 4 — CTQW vs DTQW
