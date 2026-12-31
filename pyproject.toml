@@ -56,7 +56,7 @@ exclude = ["out/**", "out", "dist/**", "experiments/**"]
 packages = ["gre"]
 
 [tool.hatch.build.targets.sdist]
-exclude = ["out/**", "out", "dist/**", "experiments/**"]
+exclude = ["out/**", "out", "dist/**", "experiments/**", "tests/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

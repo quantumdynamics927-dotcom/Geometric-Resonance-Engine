@@ -97,34 +97,49 @@ The public metric is `I(T1,T2)`, the exact uniform average of the CTQW
 transition probability over the declared window `[T1,T2]`:
 
 ```
-Pbar_ij = sum_{k,l} Re[w(E_k - E_l)] v_k(i) v_k(j) v_l(i) v_l(j)
+a_k     = v_k(i) conj(v_k(j))
+Pbar_ij = Re sum_{k,l} w(E_k - E_l) a_k conj(a_l)
 w(D)    = (exp(-i D T2) - exp(-i D T1)) / (-i D (T2 - T1)),  w(0) = 1
 I       = ||Pbar||_F^2 / N
 ```
 
-Eigenvalues are not grouped and no tolerance is used. The default window is
-`[10/sigma, 100/sigma]` for a diagonal disorder of strength `sigma`. For
-large `N` the exact kernel is `O(N^4)`; `method="direct"` uses 2000 uniform
-times and reports its standard error.
+`sigma` is a required argument (a missing or non-positive value raises
+`ValueError`); the default window is `[100/sigma, 1000/sigma]`. Eigenvalues
+are not grouped and no tolerance is used. The kernel is complex-safe for a
+Hermitian `H` and `Pbar` is not symmetrised. For large `N` the exact kernel
+is `O(N^4)`; `method="direct"` uses 2000 uniform times and reports its
+standard error. `metric_I_inf` returns `(I_inf, min_gap)` and warns when the
+gap is below `1e-11`.
 
-Measured ratios over the control ensemble (diagonal disorder, `sigma=1e-6`;
-99 controls for gasket/tetra/K4/grid and 8B, 20 for 8C):
+Measured with 20 independent diagonal-disorder realizations (`sigma=1e-6`);
+each graph and its controls share the same `eta`. There are 99 controls for
+gasket/tetra/K4/grid and 8B, and 20 for 8C. The declared window is
+`[100/sigma, 1000/sigma] = [1e8, 1e9]`; the exact kernel is used for
+`N <= 512` and the validated sparse kernel for `N > 512`. The table gives the
+median of the 20 ratios with its 95 % bootstrap CI, the infinite limit
+alongside, and the smallest adjacent level gap.
 
-| Family | N | Disorder | Window | Ratio to control |
-| --- | ---: | --- | --- | ---: |
-| gasket2d L5 | 366 | diagonal | [1e7, 1e8] | 6.38 |
-| tetra3d L4 | 514 | diagonal | [1e7, 1e8] | 10.62 |
-| K4 tree | 514 | diagonal | [1e7, 1e8] | 65.67 |
-| 8B block chains/trees (4 variants) | 496–501 | diagonal | [1e7, 1e8] | 5.31–39.04 |
-| 8C mixed/alternating blocks (4 variants) | 246–1005 | diagonal | [1e7, 1e8] | 36.39–150.90 |
-| square grid 16×32 | 512 | diagonal | [1e7, 1e8] | 1.02 |
+| Family | N | Sigma | Disorder | Window | Method | Seeds | Ratio median [CI95] | Infinite limit [CI95] | Min gap |
+| --- | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | ---: |
+| gasket2d L5 | 366 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 5.94 [5.84, 6.20] | 5.96 [5.82, 6.20] | 1.04e-11 |
+| tetra3d L4 | 514 | 1e-6 | diagonal | [1e8, 1e9] | exact (sparse) | 20 | 8.66 [8.55, 8.90] | 8.57 [8.43, 8.78] | 6.69e-12 |
+| K4 tree | 514 | 1e-6 | diagonal | [1e8, 1e9] | exact (sparse) | 20 | 63.31 [61.58, 63.69] | 61.98 [60.80, 62.71] | 8.52e-13 |
+| 8B chain s=1 twins | 496 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 11.49 [11.09, 11.78] | 11.50 [11.09, 11.81] | 3.74e-12 |
+| 8B chain s=1 mixed | 501 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 38.02 [37.92, 38.20] | 38.01 [37.92, 38.20] | 7.83e-12 |
+| 8B tree s=1 mixed | 501 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 37.92 [37.83, 38.29] | 37.92 [37.79, 38.30] | 1.36e-11 |
+| 8B tree s=3 twins | 497 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 5.35 [5.33, 5.37] | 5.35 [5.33, 5.37] | 1.03e-11 |
+| 8C random_mix N≈250 | 246 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 37.27 [36.66, 37.69] | 37.27 [36.67, 37.68] | 6.84e-12 |
+| 8C random_mix N≈1000 | 1005 | 1e-6 | diagonal | [1e8, 1e9] | exact (sparse) | 20 | 154.07 [153.32, 154.81] | 154.11 [153.21, 154.80] | 4.32e-13 |
+| 8C alternating N≈250 | 253 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 36.90 [36.78, 37.03] | 36.90 [36.78, 37.03] | 9.81e-12 |
+| 8C alternating N≈1000 | 997 | 1e-6 | diagonal | [1e8, 1e9] | exact (sparse) | 20 | 144.79 [144.73, 144.94] | 144.79 [144.72, 144.94] | 6.88e-13 |
+| square grid 16×32 | 512 | 1e-6 | diagonal | [1e8, 1e9] | exact | 20 | 1.02 [1.02, 1.02] | 1.02 [1.02, 1.02] | 2.62e-06 |
 
-Across the windows `[T, 10T]` with `T = 1e7 … 1e12`, the ratios stay in
-5.95–6.38 (gasket), 8.56–10.62 (tetra), 5.31–39.04 (8B) and 1.02 (grid).
-The infinite-window limit is reliable for every graph (smallest adjacent
-gap 5.54e-12, above 1e-13). The corresponding verdict labels are
-`exact_symmetry_peak` for gasket/tetra and `small_separator_plateau` for the
-8B/8C block networks.
+The medians are at least 4 for gasket, tetra and all four 8B variants, and
+the grid stays at 1.02. `metric_I_inf` raises a `RuntimeWarning` below a gap
+of `1e-11`; the smallest gap here is 4.32e-13 (8C random_mix N≈1000), so the
+infinite limit is marginal there while the declared window remains reliable.
+The verdict labels are `exact_symmetry_peak` for gasket/tetra and
+`small_separator_plateau` for the 8B/8C block networks.
 
 ### Phase 4 — CTQW vs DTQW
 

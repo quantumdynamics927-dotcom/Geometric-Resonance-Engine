@@ -7,8 +7,12 @@
 - **Public metric replaced by `I(T1,T2)`.** It is the exact uniform time
   average of `|<i|exp(-iHt)|j>|^2` over the declared window `[T1,T2]`
   (`Pbar_ij` with the closed-form kernel `w(D)`), normalized as
-  `||Pbar||_F^2 / N`. The default window is `[10/sigma, 100/sigma]`.
+  `||Pbar||_F^2 / N`. `sigma` is required (a missing or non-positive value
+  raises `ValueError`) and the default window is `[100/sigma, 1000/sigma]`.
   Tolerance-based eigenvalue grouping is removed from the public path.
+- **Complex Hermitian support.** `metric_I` uses `0.5*(H + H.conj().T)` and
+  the exact kernel uses `a_k = v_k(i) conj(v_k(j))`; `Pbar` is not
+  symmetrised. Real input reproduces the previous real result.
 - **Verdict labels changed.** `sierpinski_specific` is removed. The labels are
   now `exact_symmetry_peak` (peak tied to exact symmetry of the clean
   spectrum) and `small_separator_plateau` (plateau in block networks joined
@@ -20,13 +24,17 @@
   `metric_I_time_window`, `metric_I_inf`, `min_level_gap`, the default
   window helper and the two verdict labels. The exact kernel is `O(N^4)`;
   `method="direct"` uses 2000 uniform times and reports the standard error.
+  `metric_I_inf` returns `(I_inf, min_gap)` and raises `RuntimeWarning` when
+  the gap is below `1e-11`.
 - `tests/test_time_window_metric.py`, including an exact-kernel versus
-  direct-average comparison on a small graph.
+  direct-average comparison on a small graph, a Peierls-phase check and the
+  mandatory-`sigma` / gap-warning tests.
 
 ### Changed
 
 - Version bumped to 0.6.0.
-- README reports only the measured window ratios by family.
+- README reports the 20-realization medians and 95% CIs by family, in the
+  declared window and in the infinite limit.
 
 ## 0.5.0 (2026-12-28)
 
