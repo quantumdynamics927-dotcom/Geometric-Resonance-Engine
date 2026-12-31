@@ -86,10 +86,45 @@ All runners use seed 42, report `execution: "classical_simulation"` and
 | 2 | a-priori spectral audit | inconclusive |
 | 3 | Peierls / IFS multifractality | Peierls refuted; multifractality inconclusive/refuted |
 | 4 | CTQW vs DTQW Cesàro | `supported_geometry` (finite-window check inconclusive) |
-| 5 | CTQW spectral modes on fractal vs degree-matched nulls | `sierpinski_specific` |
+| 5 | CTQW spectral modes vs degree-matched nulls | `exact_symmetry_peak` |
 
 Corrected IFS Sierpiński node counts for `L2–L6`: **15 / 42 / 123 / 366 /
 1095**.
+
+### Public metric (0.6.0)
+
+The public metric is `I(T1,T2)`, the exact uniform average of the CTQW
+transition probability over the declared window `[T1,T2]`:
+
+```
+Pbar_ij = sum_{k,l} Re[w(E_k - E_l)] v_k(i) v_k(j) v_l(i) v_l(j)
+w(D)    = (exp(-i D T2) - exp(-i D T1)) / (-i D (T2 - T1)),  w(0) = 1
+I       = ||Pbar||_F^2 / N
+```
+
+Eigenvalues are not grouped and no tolerance is used. The default window is
+`[10/sigma, 100/sigma]` for a diagonal disorder of strength `sigma`. For
+large `N` the exact kernel is `O(N^4)`; `method="direct"` uses 2000 uniform
+times and reports its standard error.
+
+Measured ratios over the control ensemble (diagonal disorder, `sigma=1e-6`;
+99 controls for gasket/tetra/K4/grid and 8B, 20 for 8C):
+
+| Family | N | Disorder | Window | Ratio to control |
+| --- | ---: | --- | --- | ---: |
+| gasket2d L5 | 366 | diagonal | [1e7, 1e8] | 6.38 |
+| tetra3d L4 | 514 | diagonal | [1e7, 1e8] | 10.62 |
+| K4 tree | 514 | diagonal | [1e7, 1e8] | 65.67 |
+| 8B block chains/trees (4 variants) | 496–501 | diagonal | [1e7, 1e8] | 5.31–39.04 |
+| 8C mixed/alternating blocks (4 variants) | 246–1005 | diagonal | [1e7, 1e8] | 36.39–150.90 |
+| square grid 16×32 | 512 | diagonal | [1e7, 1e8] | 1.02 |
+
+Across the windows `[T, 10T]` with `T = 1e7 … 1e12`, the ratios stay in
+5.95–6.38 (gasket), 8.56–10.62 (tetra), 5.31–39.04 (8B) and 1.02 (grid).
+The infinite-window limit is reliable for every graph (smallest adjacent
+gap 5.54e-12, above 1e-13). The corresponding verdict labels are
+`exact_symmetry_peak` for gasket/tetra and `small_separator_plateau` for the
+8B/8C block networks.
 
 ### Phase 4 — CTQW vs DTQW
 
@@ -134,7 +169,7 @@ Sierpiński beats 30/30 nulls (p = 1/31 = 0.03226), but its q_BH over m = 2 is 0
 
 The monotone exponent order holds
 (`-0.4218 > -0.4985 > -1.0548 <= 0`), but the primary verdict is
-`sierpinski_specific`. The independent CT-Lcomb block and the exact
+`exact_symmetry_peak` (Phase-5 legacy classifier). The independent CT-Lcomb block and the exact
 finite-time `T_5%` scaling (slope `0.41`, `r^2 = 0.85`, sublinear in
 `1/Delta_min`) are in the JSON and do not enter the verdict.
 

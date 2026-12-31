@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.6.0 (2026-12-31)
+
+### Breaking changes
+
+- **Public metric replaced by `I(T1,T2)`.** It is the exact uniform time
+  average of `|<i|exp(-iHt)|j>|^2` over the declared window `[T1,T2]`
+  (`Pbar_ij` with the closed-form kernel `w(D)`), normalized as
+  `||Pbar||_F^2 / N`. The default window is `[10/sigma, 100/sigma]`.
+  Tolerance-based eigenvalue grouping is removed from the public path.
+- **Verdict labels changed.** `sierpinski_specific` is removed. The labels are
+  now `exact_symmetry_peak` (peak tied to exact symmetry of the clean
+  spectrum) and `small_separator_plateau` (plateau in block networks joined
+  by 1-3 vertex cuts).
+
+### Added
+
+- `gre.metrics.time_window`: `window_kernel`, `pbar_time_window`,
+  `metric_I_time_window`, `metric_I_inf`, `min_level_gap`, the default
+  window helper and the two verdict labels. The exact kernel is `O(N^4)`;
+  `method="direct"` uses 2000 uniform times and reports the standard error.
+- `tests/test_time_window_metric.py`, including an exact-kernel versus
+  direct-average comparison on a small graph.
+
+### Changed
+
+- Version bumped to 0.6.0.
+- README reports only the measured window ratios by family.
+
 ## 0.5.0 (2026-12-28)
 
 ### Added

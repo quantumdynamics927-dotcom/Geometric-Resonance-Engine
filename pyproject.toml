@@ -1,6 +1,6 @@
 [project]
 name = "geometric-resonance-engine"
-version = "0.5.0"
+version = "0.6.0"
 description = "Classical simulation toolkit for fractal-graph quantum walks, spectral auditing and reproducible experiments"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -50,13 +50,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build]
-exclude = ["out/**", "out", "dist/**"]
+exclude = ["out/**", "out", "dist/**", "experiments/**"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["gre"]
 
 [tool.hatch.build.targets.sdist]
-exclude = ["out/**", "out", "dist/**"]
+exclude = ["out/**", "out", "dist/**", "experiments/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

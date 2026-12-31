@@ -152,7 +152,8 @@ class TestBuildConfig:
         text = (
             Path(__file__).resolve().parents[1] / "pyproject.toml"
         ).read_text()
-        assert 'exclude = ["out/**", "out", "dist/**"]' in text
+        assert '"out/**"' in text
+        assert '"dist/**"' in text
         assert 'packages = ["gre"]' in text
 
 
@@ -182,7 +183,7 @@ class TestVersion030:
     def test_package_version_and_license(self):
         import gre
 
-        assert gre.__version__ == "0.5.0"
+        assert gre.__version__ == "0.6.0"
         text = (
             Path(__file__).resolve().parents[1] / "pyproject.toml"
         ).read_text()
